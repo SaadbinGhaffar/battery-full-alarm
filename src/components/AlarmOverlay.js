@@ -3,7 +3,7 @@
  * turbo-speed green grid, color-cycling title, giant 3D percentage, a full
  * pixel battery and a big STOP button. The Android back button also stops it.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -27,8 +27,8 @@ export default function AlarmOverlay({ visible, percent, threshold, onDismiss })
   const reduceMotion = useReducedMotion();
 
   const [colorIndex, setColorIndex] = useState(0);
-  const pop = useRef(new Animated.Value(0)).current;
-  const flash = useRef(new Animated.Value(0)).current;
+  const pop = useState(() => new Animated.Value(0))[0];
+  const flash = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     if (!visible) return undefined;

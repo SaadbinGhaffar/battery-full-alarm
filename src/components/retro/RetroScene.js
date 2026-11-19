@@ -10,7 +10,7 @@
  * Render it as a sibling *behind* your content — it is memoized and only
  * re-renders when its own props or the window size change.
  */
-import React, { memo, useEffect, useMemo, useRef } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, {
   Circle,
@@ -107,7 +107,7 @@ function RetroScene({ horizon = 0.5, speed = 'idle', accent = colors.orange }) {
   }, [W]);
 
   // --- Animated horizontal grid lines -------------------------------------
-  const progress = useRef(new Animated.Value(0)).current;
+  const progress = useState(() => new Animated.Value(0))[0];
   const cycle = reduceMotion ? 0 : CYCLE_MS[speed];
 
   useEffect(() => {

@@ -36,14 +36,16 @@
         "POST_NOTIFICATIONS",
         "RECEIVE_BOOT_COMPLETED",
         "FOREGROUND_SERVICE",
-        "FOREGROUND_SERVICE_SPECIAL_USE"
+        "FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
-      ]
+      ],
+      "versionCode": 10
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -79,6 +81,7 @@
       ],
       "expo-asset",
       "./plugins/withBatteryForegroundService",
+      "./plugins/withOptionalHardwareFeatures",
       "expo-font",
       [
         "react-native-google-mobile-ads",
@@ -93,17 +96,18 @@
         "expo-build-properties",
         {
           "android": {
-            "enableMinifyInReleaseBuilds": false,
-            "enableShrinkResourcesInReleaseBuilds": false
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "# WorkManager (used by expo-background-task and the Google Mobile Ads SDK) builds its Room database by reflection.\n# Without this, R8 removes WorkDatabase_Impl's constructor and the app crashes on start (seen 2026-11-07).\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
           }
         }
       ]
     ],
     "extra": {
       "eas": {
-        "projectId": "59c92cb2-8448-43b8-9e27-f80f9d227f2a"
+        "projectId": "20a18227-adf3-4579-97c5-821d6c29578f"
       }
     },
-    "owner": "saadghaffar"
+    "owner": "saadbinghaffar"
   }
 }

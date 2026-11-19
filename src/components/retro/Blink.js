@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated } from 'react-native';
 
 /** Hard on/off blink (no fade), like a terminal cursor or an arcade prompt. */
 export default function Blink({ children, interval = 500, enabled = true, minOpacity = 0, style }) {
-  const opacity = useRef(new Animated.Value(1)).current;
+  const opacity = useState(() => new Animated.Value(1))[0];
 
   useEffect(() => {
     if (!enabled) {

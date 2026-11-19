@@ -6,6 +6,28 @@ this repo.
 
 ---
 
+## Release log
+
+### Next release (2026-11-20, versionCode 11)
+- **R8 on** (Play flagged "DEX code optimization — Obfuscation 0%"):
+  `expo-build-properties` minify + resource shrinking, plus the keep rule
+  `-keep class * extends androidx.room.RoomDatabase { <init>(); }`. That rule
+  fixes the 2026-11-07 launch crash (R8 removed WorkManager's
+  `WorkDatabase_Impl` constructor), which was why R8 had been turned off.
+- **Portrait screen optional** (`plugins/withOptionalHardwareFeatures.js`), so
+  Play doesn't block review with "Required hardware feature declarations are
+  restricting your app's availability".
+- Lint clean again (React refs read during render; one false positive scoped off).
+- **EAS account moved** to `saadbinghaffar` (saadghaffar is out of free builds
+  until 1 December). Signing is unchanged: local `credentials.json` with the
+  upload key `AE:37:21:6E…`, the key that signed vc5. app.json carries
+  `android.versionCode: 10` once to seed the new project's counter (build = 11);
+  remove it after that build.
+- **Test before Production**: upload to Internal testing, install from Play, and
+  check launch, the battery ring, Test alert, a real charge alarm with the app
+  closed and the screen off (the foreground service), stopping it from the
+  notification, ads, and the rating prompt. R8 is new to this app.
+
 ## 0. Before you start
 
 - **Google Play Developer account** ($25 one-time). **[you]**

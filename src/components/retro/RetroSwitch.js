@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, type } from '../../theme';
@@ -14,7 +14,7 @@ const TRAVEL = TRACK_W - BORDER * 2 - KNOB - INSET * 2;
 /** Pixel-style ON/OFF toggle with a square sliding knob. */
 export default function RetroSwitch({ value, onValueChange, accessibilityLabel }) {
   const reduceMotion = useReducedMotion();
-  const position = useRef(new Animated.Value(value ? 1 : 0)).current;
+  const position = useState(() => new Animated.Value(value ? 1 : 0))[0];
 
   useEffect(() => {
     Animated.timing(position, {

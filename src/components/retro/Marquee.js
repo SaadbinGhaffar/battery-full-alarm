@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -13,7 +13,7 @@ export default function Marquee({ text, speed = 55, style, textStyle }) {
   const reduceMotion = useReducedMotion();
   const [stripWidth, setStripWidth] = useState(0);
   const [copyWidth, setCopyWidth] = useState(0);
-  const offset = useRef(new Animated.Value(0)).current;
+  const offset = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     offset.setValue(0);
