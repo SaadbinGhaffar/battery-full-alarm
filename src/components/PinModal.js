@@ -9,7 +9,7 @@ import React, { useState } from 'react';
 import { Animated, Modal, StyleSheet, Text, View, Vibration } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, jellySurface, spacing, type } from '../theme';
+import { colors, jellySurface, spacing, type, wellSurface } from '../theme';
 import { PIN_LENGTH } from '../constants';
 import { setPin, verifyPin } from '../services/antiTheft';
 import { useFlavor } from '../hooks/useFlavor';
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   content: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
   title: { ...type.title, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xl },
   dots: { flexDirection: 'row', gap: spacing.lg },
-  dot: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.well, boxShadow: 'inset 0px 2px 5px rgba(0, 0, 0, 0.4)' },
+  dot: { width: 22, height: 22, borderRadius: 11, ...wellSurface },
   dotError: { backgroundColor: colors.bad },
   error: { ...type.body, color: colors.bad, marginVertical: spacing.md },
   pad: { width: KEY_SIZE * 3 + spacing.lg * 2, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, marginBottom: spacing.xl },

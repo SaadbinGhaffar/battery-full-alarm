@@ -51,6 +51,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "experiments": {
+      "reactCompiler": true
+    },
     "plugins": [
       [
         "expo-notifications",

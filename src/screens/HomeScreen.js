@@ -30,7 +30,7 @@ import { maybeAskForReview } from '../services/reviewPrompt';
 import { formatCountdown, formatTemp } from '../utils/format';
 
 import Icon from '../components/jelly/Icon';
-import { IconBlob, JellyButton, JellyCard, JellyPressable } from '../components/jelly/Jelly';
+import { Gloss, IconBlob, JellyButton, JellyCard, JellyPressable } from '../components/jelly/Jelly';
 import JellyScene from '../components/jelly/JellyScene';
 import JellyTank from '../components/jelly/JellyTank';
 import { JellySegments } from '../components/jelly/controls';
@@ -100,7 +100,7 @@ function AlarmTile({ icon, jelly, label, status, on, onPress, delay }) {
           accessibilityState={{ checked: on }}
           accessibilityLabel={`${label} alarm, ${status}`}
         >
-          {on && <View style={styles.tileShine} />}
+          {on && <Gloss />}
           <Icon name={icon} size={30} color={on ? ink : colors.textMuted} />
           <View>
             <Text style={[styles.tileLabel, { color: ink }]}>{label}</Text>
@@ -133,7 +133,7 @@ function TipCard() {
   }, []);
   return (
     <Animated.View style={{ transform: wobble.transform }}>
-      <JellyCard style={styles.tip} delay={560}>
+      <JellyCard style={styles.tip} delay={190}>
         <IconBlob icon="heart" jelly="berry" size={40} />
         <Text style={styles.tipText}>{HEALTH_TIPS[index]}</Text>
       </JellyCard>
@@ -336,7 +336,7 @@ export default function HomeScreen() {
             accessible
             accessibilityLabel={percent == null ? 'Battery level unknown' : `Battery ${percent} percent. ${status}. ${hint ?? ''}`}
           >
-            <JellyTank percent={percent ?? 0} jelly={tankJelly} size={Math.min(width * 0.74, height * 0.36)} charging={charging}>
+            <JellyTank percent={percent ?? 0} jelly={tankJelly} size={Math.min(width * 0.64, height * 0.31)} charging={charging} paused={busy}>
               <Text style={styles.percent} maxFontSizeMultiplier={1}>
                 {percent == null ? '--' : `${percent}%`}
               </Text>
@@ -352,10 +352,10 @@ export default function HomeScreen() {
                 jelly={temperature >= WARM_C ? states.bad : 'lime'}
                 label={temperature >= WARM_C ? 'Warm' : 'Temperature'}
                 value={formatTemp(temperature, fahrenheit)}
-                delay={120}
+                delay={40}
               />
-              <Stat icon="bolt" jelly="mango" label={pluggedIn ? 'Power in' : 'Power use'} value={watts == null ? '--' : `${watts.toFixed(1)} W`} delay={190} />
-              <Stat icon="wave" jelly="blueberry" label="Voltage" value={info?.voltage ? `${info.voltage.toFixed(2)} V` : '--'} delay={260} />
+              <Stat icon="bolt" jelly="mango" label={pluggedIn ? 'Power in' : 'Power use'} value={watts == null ? '--' : `${watts.toFixed(1)} W`} delay={65} />
+              <Stat icon="wave" jelly="blueberry" label="Voltage" value={info?.voltage ? `${info.voltage.toFixed(2)} V` : '--'} delay={90} />
             </View>
           )}
 
@@ -386,7 +386,7 @@ export default function HomeScreen() {
               status={isOn('fullAlarmEnabled') ? `Rings at ${threshold}%` : 'Off'}
               on={isOn('fullAlarmEnabled')}
               onPress={() => toggleAlarm('fullAlarmEnabled')}
-              delay={300}
+              delay={100}
             />
             <AlarmTile
               icon="battery"
@@ -395,7 +395,7 @@ export default function HomeScreen() {
               status={isOn('lowAlarmEnabled') ? `Rings at ${lowAlarmThreshold}%` : 'Off'}
               on={isOn('lowAlarmEnabled')}
               onPress={() => toggleAlarm('lowAlarmEnabled')}
-              delay={370}
+              delay={125}
             />
             {hasNativeAlarm && (
               <AlarmTile
@@ -405,7 +405,7 @@ export default function HomeScreen() {
                 status={isOn('heatAlarmEnabled') ? `Rings at ${formatTemp(heatAlarmTemp, fahrenheit, 0)}` : 'Off'}
                 on={isOn('heatAlarmEnabled')}
                 onPress={() => toggleAlarm('heatAlarmEnabled')}
-                delay={440}
+                delay={150}
               />
             )}
             <AlarmTile
@@ -415,7 +415,7 @@ export default function HomeScreen() {
               status={settings.antiTheftEnabled ? 'Armed' : 'Off'}
               on={settings.antiTheftEnabled}
               onPress={() => onToggleAntiTheft(!settings.antiTheftEnabled)}
-              delay={510}
+              delay={175}
             />
           </View>
 
@@ -506,15 +506,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.md },
   tileWrap: { flexBasis: '45%', flexGrow: 1 },
   tile: { minHeight: 122, justifyContent: 'space-between', padding: spacing.lg, borderRadius: radius.lg },
-  tileShine: {
-    position: 'absolute',
-    top: 5,
-    left: 14,
-    right: 14,
-    height: 34,
-    borderRadius: 20,
-    backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 100%)',
-  },
   tileLabel: { ...type.heading },
   tileStatus: { ...type.small, fontFamily: type.body.fontFamily },
 
@@ -531,7 +522,10 @@ const styles = StyleSheet.create({
     padding: spacing.xs + 2,
     borderRadius: radius.xl,
     backgroundColor: '#321A68',
-    boxShadow: 'inset 0px 2px 5px rgba(255, 255, 255, 0.35), inset 0px -5px 10px rgba(255, 255, 255, 0.07), 0px 10px 28px rgba(8, 0, 30, 0.6)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    elevation: 14,
+    shadowColor: '#000000',
   },
   dockItem: { flex: 1 },
   dockButton: { alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 58, borderRadius: radius.lg },

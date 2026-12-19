@@ -76,6 +76,7 @@ function TonePicker({ value, onChange }) {
             key={tone.key}
             jelly={on ? flavor.jelly : undefined}
             glow={false}
+            streak={false}
             onPress={() => onChange(tone.key)}
             style={styles.toneWrap}
             contentStyle={styles.tone}

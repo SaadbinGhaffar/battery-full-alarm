@@ -70,20 +70,42 @@ export const type = {
   label: text(fonts.medium, 13, 17),
 };
 
-/** The jelly body: gradient, wet top edge, thick bottom, and a colored glow. */
+const rgba = (hex, alpha) => `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')}, ${alpha})`;
+
+/**
+ * The jelly body. Like real gel it's brightest where light enters (the top edge)
+ * and where it gathers after passing through (the bottom), darker in between.
+ *
+ * No blurred `boxShadow` here or anywhere near an animation: Android redraws the
+ * blur on every frame, and a screen of them took 57 ms a frame instead of 10.
+ * Gradients and `elevation` cost next to nothing.
+ */
 export function jellySurface(name, { glow = true } = {}) {
   const j = jellies[name];
-  const shadows = ['inset 0px 2px 5px rgba(255, 255, 255, 0.6)', `inset 0px -7px 12px ${j.deep}`];
-  if (glow) shadows.push(`0px 8px 18px ${j.glow}`);
   return {
     backgroundColor: j.base,
-    backgroundImage: `linear-gradient(180deg, ${j.light} 0%, ${j.base} 45%, ${j.base} 100%)`,
-    boxShadow: shadows.join(', '),
+    backgroundImage: [
+      `radial-gradient(ellipse 75% 70% at 50% 112%, ${rgba(j.light, 0.95)} 0%, ${rgba(j.light, 0)} 100%)`,
+      `linear-gradient(180deg, ${j.light} 0%, ${j.base} 26%, ${rgba(j.deep, 0.75)} 74%, ${j.base} 100%)`,
+    ].join(', '),
+    borderWidth: 1.5,
+    borderColor: rgba(j.light, 0.6),
+    ...(glow && { elevation: 9, shadowColor: j.base }),
   };
 }
 
 /** Clear jelly: cards and anything switched off. */
 export const glassSurface = {
-  backgroundColor: colors.card,
-  boxShadow: 'inset 0px 1px 3px rgba(255, 255, 255, 0.35), inset 0px -6px 14px rgba(255, 255, 255, 0.06)',
+  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.09) 100%)',
+  borderWidth: 1,
+  borderColor: 'rgba(255, 255, 255, 0.17)',
+};
+
+/** A dip in the surface: tracks and empty slots. */
+export const wellSurface = {
+  backgroundColor: colors.well,
+  borderWidth: 1,
+  borderColor: 'rgba(0, 0, 0, 0.22)',
+  borderBottomColor: 'rgba(255, 255, 255, 0.14)',
 };

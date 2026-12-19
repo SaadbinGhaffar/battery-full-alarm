@@ -1,63 +1,66 @@
 /**
- * The jelly physics. Everything squashes and stretches: when something gets
- * wider it gets shorter, and soft springs let it overshoot and wobble to rest.
- * All of it runs on the native driver and holds still with "reduce motion".
+ * Jelly motion for buttons, cards and controls. Width and height wobble on two
+ * springs with different speeds, so they drift out of step the way gel does
+ * instead of scaling like a flat picture. All of it runs on the native driver
+ * and holds still with "reduce motion". (The big tank has its own physics.)
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing } from 'react-native';
+import { Animated } from 'react-native';
 
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 const useValue = (initial) => useState(() => new Animated.Value(initial))[0];
 
-/** Squash-and-stretch transform for a value resting at 0. */
-export function squash(value, amount = 0.1) {
-  return [
-    { scaleX: value.interpolate({ inputRange: [-1, 1], outputRange: [1 - amount, 1 + amount] }) },
-    { scaleY: value.interpolate({ inputRange: [-1, 1], outputRange: [1 + amount, 1 - amount] }) },
-  ];
+const spring = (value, toValue, tension, friction) =>
+  Animated.spring(value, { toValue, tension, friction, useNativeDriver: true });
+
+/** Two springs resting at 0, and the squash-and-stretch they make. */
+function useGel(amount) {
+  const wide = useValue(0);
+  const tall = useValue(0);
+  const transform = useMemo(
+    () => [
+      { scaleX: wide.interpolate({ inputRange: [-1, 1], outputRange: [1 - amount, 1 + amount] }) },
+      { scaleY: tall.interpolate({ inputRange: [-1, 1], outputRange: [1 + amount * 1.25, 1 - amount * 1.25] }) },
+    ],
+    [wide, tall, amount]
+  );
+  const settle = useCallback(() => {
+    spring(wide, 0, 210, 2.7).start();
+    spring(tall, 0, 330, 3.1).start();
+  }, [wide, tall]);
+  return { wide, tall, transform, settle };
 }
 
-/** Press feedback: squish under the finger, then wobble back on release. */
-export function useSquish(amount = 0.09) {
+/** Press feedback: sinks in under the finger, then wobbles free on release. */
+export function useSquish(amount = 0.07) {
   const reduceMotion = useReducedMotion();
-  const value = useValue(0);
-  const transform = useMemo(() => squash(value, amount), [value, amount]);
-
+  const { wide, tall, transform, settle } = useGel(amount);
   const onPressIn = useCallback(() => {
     if (reduceMotion) return;
-    Animated.spring(value, { toValue: 1, friction: 6, tension: 260, useNativeDriver: true }).start();
-  }, [reduceMotion, value]);
-  const onPressOut = useCallback(() => {
-    Animated.spring(value, { toValue: 0, friction: 2.6, tension: 170, useNativeDriver: true }).start();
-  }, [value]);
-
-  return { transform, onPressIn, onPressOut };
+    spring(wide, 1, 420, 7).start();
+    spring(tall, 1, 520, 7).start();
+  }, [reduceMotion, wide, tall]);
+  return { transform, onPressIn, onPressOut: settle };
 }
 
-/** A wobble you can set off: `jiggle()`, or automatically when `trigger` changes. */
+/** Wobbles by itself each time `trigger` changes. */
 export function useWobble(trigger, amount = 0.12) {
   const reduceMotion = useReducedMotion();
-  const value = useValue(0);
-  const transform = useMemo(() => squash(value, amount), [value, amount]);
-
-  const jiggle = useCallback(() => {
-    if (reduceMotion) return;
-    value.setValue(0.9);
-    Animated.spring(value, { toValue: 0, friction: 2.2, tension: 90, useNativeDriver: true }).start();
-  }, [reduceMotion, value]);
-
+  const { wide, tall, transform, settle } = useGel(amount);
   const previous = useRef(trigger);
   useEffect(() => {
     if (previous.current === trigger) return;
     previous.current = trigger;
-    jiggle();
-  }, [trigger, jiggle]);
-
-  return { transform, jiggle };
+    if (reduceMotion) return;
+    wide.setValue(0.9);
+    tall.setValue(0.9);
+    settle();
+  }, [trigger, reduceMotion, wide, tall, settle]);
+  return { transform };
 }
 
-/** Pop into existence with a bounce, each time `active` becomes true. */
+/** Plop into place, each time `active` becomes true. */
 export function usePop({ active = true, delay = 0 } = {}) {
   const reduceMotion = useReducedMotion();
   const value = useValue(0);
@@ -69,7 +72,7 @@ export function usePop({ active = true, delay = 0 } = {}) {
       return undefined;
     }
     value.setValue(0);
-    const animation = Animated.spring(value, { toValue: 1, delay, friction: 4.5, tension: 70, useNativeDriver: true });
+    const animation = Animated.spring(value, { toValue: 1, delay, tension: 170, friction: 5.5, useNativeDriver: true });
     animation.start();
     return () => animation.stop();
   }, [active, delay, reduceMotion, value]);
@@ -77,46 +80,13 @@ export function usePop({ active = true, delay = 0 } = {}) {
   // Past 1 (the overshoot) width and height part ways: that's the jelly.
   return useMemo(
     () => ({
-      opacity: value.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: 'clamp' }),
+      opacity: value.interpolate({ inputRange: [0, 0.35], outputRange: [0, 1], extrapolate: 'clamp' }),
       transform: [
-        { translateY: value.interpolate({ inputRange: [0, 1], outputRange: [36, 0], extrapolateRight: 'clamp' }) },
-        { scaleX: value.interpolate({ inputRange: [0, 1, 1.5], outputRange: [0.82, 1, 1.12] }) },
-        { scaleY: value.interpolate({ inputRange: [0, 1, 1.5], outputRange: [0.7, 1, 0.84] }) },
+        { translateY: value.interpolate({ inputRange: [0, 1], outputRange: [26, 0], extrapolateRight: 'clamp' }) },
+        { scaleX: value.interpolate({ inputRange: [0, 1, 1.5], outputRange: [0.88, 1, 1.14] }) },
+        { scaleY: value.interpolate({ inputRange: [0, 1, 1.5], outputRange: [0.78, 1, 0.82] }) },
       ],
     }),
     [value]
   );
-}
-
-/** An endless 0 → 1 loop. Rests at 0 when `running` is false. */
-export function useLoop(duration, { running = true, delay = 0 } = {}) {
-  const reduceMotion = useReducedMotion();
-  const value = useValue(0);
-  useEffect(() => {
-    value.setValue(0);
-    if (!running || reduceMotion) return undefined;
-    let loop;
-    const timer = setTimeout(() => {
-      loop = Animated.loop(
-        Animated.timing(value, { toValue: 1, duration, easing: Easing.linear, useNativeDriver: true })
-      );
-      loop.start();
-    }, delay);
-    return () => {
-      clearTimeout(timer);
-      loop?.stop();
-    };
-  }, [duration, running, delay, reduceMotion, value]);
-  return value;
-}
-
-const STEPS = 16;
-const INPUT = Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS);
-
-/** Map a 0 → 1 loop onto a sine wave between -amount and +amount. */
-export function sway(value, amount, { phase = 0, offset = 0, cycles = 1 } = {}) {
-  return value.interpolate({
-    inputRange: INPUT,
-    outputRange: INPUT.map((t) => offset + amount * Math.sin((t * cycles + phase) * 2 * Math.PI)),
-  });
 }

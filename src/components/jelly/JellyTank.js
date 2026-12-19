@@ -1,173 +1,182 @@
 /**
- * The star of the app: a wobbly jelly bubble filled with liquid up to the
- * battery level. The surface rolls in two waves, bubbles rise while charging,
- * the whole thing breathes, and poking it makes it jiggle.
+ * The star of the app: a blob of jelly filled up to the battery level. Poke it,
+ * hold it, tilt or shake the phone, and it wobbles like the real thing.
+ *
+ * Everything moves on the UI thread (tankPhysics) and is drawn in one GPU pass
+ * (tankShader), so it stays smooth while the app is busy.
  */
-import React, { useEffect, useMemo, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import React, { useEffect, useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Canvas, Fill, Shader, Skia } from '@shopify/react-native-skia';
+import Animated, {
+  SensorType,
+  useAnimatedReaction,
+  useAnimatedSensor,
+  useAnimatedStyle,
+  useFrameCallback,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { scheduleOnUI } from 'react-native-worklets';
 
 import { jellies } from '../../theme';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { sway, useLoop, useWobble } from './motion';
+import { hapticPoke } from './haptics';
+import { RESTING, createTankState, poke, step } from './tankPhysics';
+import { TANK_EXTENT, TANK_SHADER } from './tankShader';
 
-/** Irregular closed blob, 0–100 on both axes. Rotating it makes the gooey rim. */
-const BLOB = 'M47 4C64-1 80 9 90 24s10 30 3 47-24 28-42 26S13 90 5 72 2 41 12 25 31 8 47 4Z';
+const effect = Skia.RuntimeEffect.Make(TANK_SHADER);
+/**
+ * Seconds between frames while resting. Android answers fewer frames by lowering
+ * the screen's refresh rate, so this ends up at 30 to 60 fps. That's plenty for
+ * slow breathing, but rising bubbles (charging) look better at the full rate.
+ */
+const REST_FRAME = 0.0155;
 
-const BUBBLES = [
-  { x: 0.24, size: 0.05, duration: 3400, delay: 0 },
-  { x: 0.4, size: 0.035, duration: 2600, delay: 900 },
-  { x: 0.56, size: 0.06, duration: 3900, delay: 400 },
-  { x: 0.7, size: 0.04, duration: 3000, delay: 1500 },
-  { x: 0.8, size: 0.03, duration: 2400, delay: 600 },
-];
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
-/** Two full waves across 2 × size, so shifting by one size loops seamlessly. */
-function wavePath(size, height) {
-  const half = size / 2;
-  let d = `M0 ${height / 2}`;
-  for (let i = 0; i < 5; i += 1) {
-    const x = i * half;
-    const peak = i % 2 === 0 ? 0 : height;
-    d += ` C${x + half * 0.36} ${peak} ${x + half * 0.64} ${peak} ${x + half} ${height / 2}`;
-  }
-  return `${d} V${height + 2} H0 Z`;
+/** Copies the accelerometer into `gravity`. Mounted only while it's needed. */
+function Gravity({ gravity }) {
+  const { sensor } = useAnimatedSensor(SensorType.ACCELEROMETER, { interval: 20 });
+  useAnimatedReaction(
+    () => sensor.get(),
+    (reading) => gravity.set({ x: reading.x, y: reading.y })
+  );
+  useEffect(() => () => gravity.set(null), [gravity]);
+  return null;
 }
 
-function Wave({ size, height, color, opacity, duration, reverse }) {
-  const loop = useLoop(duration);
-  const translateX = loop.interpolate({ inputRange: [0, 1], outputRange: reverse ? [-size, 0] : [0, -size] });
-  const d = useMemo(() => wavePath(size, height), [size, height]);
-  return (
-    <Animated.View style={[styles.wave, { top: -height + 1, transform: [{ translateX }] }]}>
-      <Svg width={size * 2.5} height={height + 2}>
-        <Path d={d} fill={color} fillOpacity={opacity} />
-      </Svg>
-    </Animated.View>
-  );
-}
-
-function Bubble({ size, bubble, rise }) {
-  const loop = useLoop(bubble.duration, { delay: bubble.delay });
-  const d = size * bubble.size;
-  return (
-    <Animated.View
-      style={[
-        styles.bubble,
-        {
-          left: size * bubble.x,
-          width: d,
-          height: d,
-          borderRadius: d,
-          opacity: loop.interpolate({ inputRange: [0, 0.15, 0.8, 1], outputRange: [0, 0.75, 0.6, 0] }),
-          transform: [
-            { translateY: loop.interpolate({ inputRange: [0, 1], outputRange: [0, -rise] }) },
-            { translateX: sway(loop, d * 0.6, { cycles: 2 }) },
-          ],
-        },
-      ]}
-    />
-  );
-}
-
-function Rim({ size, color, opacity, duration, reverse, scale }) {
-  const loop = useLoop(duration);
-  const rotate = loop.interpolate({ inputRange: [0, 1], outputRange: reverse ? ['360deg', '0deg'] : ['0deg', '360deg'] });
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate }, { scale }] }]}>
-      <Svg width={size} height={size} viewBox="0 0 100 100">
-        <Path d={BLOB} fill={color} fillOpacity={opacity} />
-      </Svg>
-    </Animated.View>
-  );
+function toUniforms(s, size, bubbles, colors) {
+  'worklet';
+  return {
+    size: [size, size],
+    time: s.time,
+    level: Math.max(0, Math.min(1, s.level)),
+    tilt: s.tilt,
+    slosh: s.slosh,
+    bubbles,
+    offset: [s.x, s.y],
+    modesA: [s.a[0], s.b[0], s.a[1], s.b[1]],
+    modesB: [s.a[2], s.b[2], s.a[3], s.b[3]],
+    ...colors,
+  };
 }
 
 /**
- * `jelly` colors the liquid. `lively` speeds everything up (alarms).
+ * `jelly` colors the filling and `size` is the jelly's width. `lively` makes it
+ * ring like a bell (alarms); `paused` freezes it while something covers it, and
+ * `gentle` saves power on a screen that stays open for hours.
  * `children` float in the middle (usually the percentage).
  */
-export default function JellyTank({ percent = 0, jelly, size = 260, charging = false, lively = false, children }) {
-  const reduceMotion = useReducedMotion();
-  const color = jellies[jelly];
-  const body = size * 0.86;
-  const waveH = body * 0.075;
+export default function JellyTank({ percent = 0, jelly, size = 260, charging = false, lively = false, paused = false, gentle = false, children }) {
+  const still = useReducedMotion();
+  const canvas = Math.round(size * TANK_EXTENT);
+  const margin = (canvas - size) / 2;
   const level = Math.max(0, Math.min(100, percent)) / 100;
+  const colors = useMemo(() => {
+    const { light, base, deep } = jellies[jelly];
+    return { light: rgb(light), base: rgb(base), deep: rgb(deep) };
+  }, [jelly]);
 
-  // Liquid height, as the distance from the top of the bubble.
-  const surface = body * (1 - level * 0.92) - (level > 0 ? 0 : -waveH);
-  const y = useState(() => new Animated.Value(body))[0];
+  const state = useSharedValue(createTankState(still ? level : 0));
+  const finger = useSharedValue(null);
+  const gravity = useSharedValue(null);
+  const nudge = useSharedValue({ x: 0, y: 0 });
+  const uniforms = useSharedValue(toUniforms(createTankState(still ? level : 0), canvas, charging ? 1 : 0, colors));
+  const bubbles = charging ? 1 : 0;
+
+  const frame = useFrameCallback(({ timeSincePreviousFrame }) => {
+    const s = state.get();
+    s.pending += (timeSincePreviousFrame ?? 8) / 1000;
+    if (s.resting && (gentle || !charging) && s.pending < REST_FRAME) return;
+    const motion = step(s, s.pending, {
+      level,
+      finger: finger.get(),
+      gravity: gravity.get(),
+      calm: charging || lively ? 1.5 : 1,
+      alarm: lively,
+    });
+    s.pending = 0;
+    const resting = motion < RESTING && !finger.get();
+    uniforms.set(toUniforms(s, canvas, bubbles, colors));
+    if (!resting) nudge.set({ x: s.x, y: s.y });
+    else if (!s.resting) nudge.set({ x: 0, y: 0 });
+    s.resting = resting;
+  }, false);
+
+  const running = !still && !paused;
   useEffect(() => {
-    if (reduceMotion) {
-      y.setValue(surface);
-      return;
-    }
-    Animated.spring(y, { toValue: surface, friction: 4, tension: 14, useNativeDriver: true }).start();
-  }, [surface, reduceMotion, y]);
+    frame.setActive(running);
+    return () => frame.setActive(false);
+  }, [frame, running]);
 
-  const { transform: wobble, jiggle } = useWobble(`${percent}-${charging}-${jelly}`, 0.1);
-  const breath = useLoop(lively ? 900 : charging ? 2600 : 4600);
-  const swell = lively ? 0.05 : 0.022;
+  // With "reduce motion" nothing moves: show the new state right away.
+  useEffect(() => {
+    if (still) uniforms.set(toUniforms(createTankState(level), canvas, bubbles, colors));
+  }, [still, level, canvas, bubbles, colors, uniforms]);
+
+  // A new percent, charger or color gives it a nudge.
+  useEffect(() => {
+    if (still) return;
+    scheduleOnUI(() => {
+      'worklet';
+      poke(state.get(), 0.2, 1, 0.9);
+    });
+  }, [percent, charging, jelly, still, state]);
+
+  // The number rides on the jelly, as if set into it.
+  const ride = useAnimatedStyle(() => {
+    const { x, y } = nudge.get();
+    return {
+      transform: [{ translateX: x * size * 0.7 }, { translateY: y * size * 0.7 }, { scaleX: 1 - y * 1.6 }, { scaleY: 1 + y * 1.6 }],
+    };
+  });
+
+  const toJelly = (e) => ({
+    x: (e.nativeEvent.locationX / size) * 2 - 1,
+    y: (e.nativeEvent.locationY / size) * 2 - 1,
+  });
+  const onTouchStart = (e) => {
+    if (still) return;
+    const at = toJelly(e);
+    if (Math.hypot(at.x, at.y) > 1.08) return;
+    hapticPoke();
+    scheduleOnUI(() => {
+      'worklet';
+      finger.set(at);
+      poke(state.get(), at.x, at.y, 0.8);
+    });
+  };
+  const onTouchMove = (e) => {
+    if (finger.get()) finger.set(toJelly(e));
+  };
+  const onTouchEnd = () => finger.set(null);
 
   return (
-    <Pressable onPress={jiggle} accessible={false} style={{ width: size, height: size }}>
-      <Animated.View style={[styles.fill, { transform: wobble }]}>
-        <Animated.View
-          style={[
-            styles.fill,
-            {
-              transform: [
-                { scaleX: sway(breath, swell, { offset: 1 }) },
-                { scaleY: sway(breath, swell, { offset: 1, phase: 0.5 }) },
-                { rotate: breath.interpolate({ inputRange: [0, 0.25, 0.75, 1], outputRange: ['0deg', '1.5deg', '-1.5deg', '0deg'] }) },
-              ],
-            },
-          ]}
-        >
-          <Rim size={size} color={color.base} opacity={0.22} duration={lively ? 5000 : 17000} scale={1.06} />
-          <Rim size={size} color={color.light} opacity={0.2} duration={lively ? 4000 : 13000} scale={1} reverse />
-
-          <View style={[styles.body, { width: body, height: body, borderRadius: body / 2, boxShadow: `0px 14px 40px ${color.glow}` }]}>
-            <Animated.View style={[styles.liquid, { height: body * 1.3, transform: [{ translateY: y }] }]}>
-              <Wave size={body} height={waveH} color={color.light} opacity={0.55} duration={lively ? 1600 : 4300} reverse />
-              <Wave size={body} height={waveH * 0.8} color={color.base} opacity={1} duration={lively ? 1200 : 3100} />
-              <View
-                style={[styles.fill, { backgroundColor: color.base, backgroundImage: `linear-gradient(180deg, ${color.base} 0%, ${color.deep} 75%)` }]}
-              />
-            </Animated.View>
-            {charging &&
-              !reduceMotion &&
-              BUBBLES.map((b) => <Bubble key={b.x} size={body} bubble={b} rise={body * Math.max(0.12, level * 0.85)} />)}
-          </View>
-
-          {/* Glass: rim light and reflections, above the liquid */}
-          <View
-            pointerEvents="none"
-            style={[styles.glass, { width: body, height: body, borderRadius: body / 2, top: (size - body) / 2, left: (size - body) / 2 }]}
-          >
-            <Svg width={body} height={body} viewBox="0 0 100 100">
-              <Path d="M11 37A41 41 0 0 1 34 12.200" stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth={5} strokeLinecap="round" fill="none" />
-              <Path d="M43 9.600A41 41 0 0 1 46 9.200" stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth={5} strokeLinecap="round" />
-              <Path d="M87.500 67A41 41 0 0 1 72 85" stroke="#FFFFFF" strokeOpacity={0.28} strokeWidth={3.500} strokeLinecap="round" fill="none" />
-            </Svg>
-          </View>
-        </Animated.View>
-      </Animated.View>
-      <View pointerEvents="none" style={styles.content}>
-        {children}
+    <View
+      style={{ width: size, height: size }}
+      onStartShouldSetResponder={() => true} // a poke isn't a tap on whatever is behind
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchEnd}
+    >
+      {running && <Gravity gravity={gravity} />}
+      {/* Overhangs the jelly on every side, so it must never catch touches. */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: -margin, top: -margin, width: canvas, height: canvas }}>
+        <Canvas style={styles.canvas}>
+          <Fill>
+            <Shader source={effect} uniforms={uniforms} />
+          </Fill>
+        </Canvas>
       </View>
-    </Pressable>
+      <Animated.View pointerEvents="none" style={[styles.content, ride]}>
+        {children}
+      </Animated.View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
-  body: { overflow: 'hidden', backgroundColor: 'rgba(30, 8, 70, 0.62)' },
-  liquid: { position: 'absolute', left: 0, right: 0, top: 0 },
-  wave: { position: 'absolute', left: 0 },
-  bubble: { position: 'absolute', bottom: '6%', backgroundColor: 'rgba(255, 255, 255, 0.65)' },
-  glass: {
-    position: 'absolute',
-    boxShadow: 'inset 0px 4px 12px rgba(255, 255, 255, 0.55), inset 0px -14px 28px rgba(255, 255, 255, 0.16), inset 0px 0px 3px rgba(255, 255, 255, 0.8)',
-  },
+  canvas: { flex: 1 },
   content: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

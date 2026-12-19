@@ -17,7 +17,7 @@ export default function JellySheet({ visible, title, onClose, onShow, children }
   useEffect(() => {
     if (!visible) return;
     value.setValue(reduceMotion ? 1 : 0);
-    if (!reduceMotion) Animated.spring(value, { toValue: 1, friction: 6, tension: 55, useNativeDriver: true }).start();
+    if (!reduceMotion) Animated.spring(value, { toValue: 1, friction: 7.5, tension: 120, useNativeDriver: true }).start();
   }, [visible, reduceMotion, value]);
 
   const transform = useMemo(
@@ -61,7 +61,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.xl,
     backgroundColor: colors.sheet,
     backgroundImage: 'linear-gradient(180deg, #34196B 0%, #22104A 35%)',
-    boxShadow: 'inset 0px 3px 6px rgba(255, 255, 255, 0.35)',
+    borderTopWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.28)',
     overflow: 'hidden',
   },
   handle: { alignSelf: 'center', width: 48, height: 5, borderRadius: 3, marginTop: spacing.md, backgroundColor: colors.cardEdge },

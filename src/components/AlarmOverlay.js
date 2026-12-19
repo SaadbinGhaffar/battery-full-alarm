@@ -11,7 +11,7 @@ import { colors, spacing, type } from '../theme';
 import { JellyButton } from './jelly/Jelly';
 import JellyScene from './jelly/JellyScene';
 import JellyTank from './jelly/JellyTank';
-import { sway, useLoop, usePop } from './jelly/motion';
+import { usePop } from './jelly/motion';
 
 const VARIANTS = {
   charge: { jelly: 'lime', message: 'Unplug your phone now to keep the battery healthy.' },
@@ -31,8 +31,7 @@ export default function AlarmOverlay({ visible, percent, temperature, threshold,
   const { width, height } = useWindowDimensions();
   const variant = VARIANTS[kind] ?? VARIANTS.charge;
   const hero = usePop({ active: visible });
-  const footer = usePop({ active: visible, delay: 180 });
-  const shake = useLoop(700, { running: visible });
+  const footer = usePop({ active: visible, delay: 70 });
   const readout = kind === 'heat' && temperature ? temperature : `${percent}%`;
 
   return (
@@ -44,13 +43,11 @@ export default function AlarmOverlay({ visible, percent, temperature, threshold,
             <Text style={styles.title} accessibilityRole="header">
               {titleFor(kind, threshold)}
             </Text>
-            <Animated.View style={{ transform: [{ translateX: sway(shake, 5, { cycles: 2 }) }] }}>
-              <JellyTank percent={percent} jelly={variant.jelly} size={Math.min(width * 0.82, height * 0.42)} charging={kind === 'charge'} lively>
+              <JellyTank percent={percent} jelly={variant.jelly} size={Math.min(width * 0.72, height * 0.38)} charging={kind === 'charge'} lively>
                 <Text style={styles.readout} accessibilityLabel={`Battery at ${readout}`} maxFontSizeMultiplier={1}>
                   {readout}
                 </Text>
               </JellyTank>
-            </Animated.View>
             <Text style={styles.message}>{variant.message}</Text>
           </Animated.View>
           <Animated.View style={footer}>

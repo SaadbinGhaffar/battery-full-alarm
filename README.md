@@ -58,12 +58,15 @@ your phone finishes charging**, so you can unplug it and keep your battery healt
 
 Glossy candy jelly on a deep berry night. Everything squashes, stretches and wobbles:
 
-- **The tank** (`JellyTank`): a jelly bubble filled with liquid up to the battery level. The surface
-  rolls in two waves, bubbles rise while charging, the rim morphs, and poking it makes it jiggle. It
-  turns **lime** at the target and **berry** when low. It also stars in the alarm, charging display,
-  intro, plan screen and habit score.
-- **Motion** (`motion.js`): one small set of springs. `useSquish` (press), `useWobble` (value changed),
-  `usePop` (entrance), `useLoop` + `sway` (endless drift). All on the native driver.
+- **The tank** (`JellyTank`): a soft body, not a picture. `tankPhysics.js` rings its outline like a real
+  blob of gel (four damped waves around the rim), and `tankShader.js` draws it in one GPU pass: light is
+  absorbed by thickness, gathers at the far side and bends at the edge. Poke it, hold it, tilt or shake
+  the phone. Built with React Native Skia and Reanimated; runs entirely on the UI thread.
+- **Motion** (`motion.js`): one small set of springs, where width and height wobble at different speeds.
+  `useSquish` (press), `useWobble` (value changed), `usePop` (entrance).
+- **Touch** (`haptics.js`): a light tick you can feel, following the phone's own touch-feedback setting.
+- **Fast**: no blurred `boxShadow` near anything that moves. Android redraws the blur every frame (57 ms
+  a frame, against 10 ms without), so surfaces are gradients plus `elevation`.
 - **Controls** (`Jelly.js`, `controls.js`, `JellySheet.js`): squishy buttons, switches whose knob
   stretches as it travels, pickers with a gooey marker, sheets that bounce up.
 - **Flavors**: Mango, Berry, Blueberry and Lime recolor the whole app (Settings → Flavor).
@@ -233,8 +236,7 @@ Battery_Charger_Notification/
     │   ├── useReducedMotion.js    # OS "reduce motion" setting
     │   ├── useFlavor.js           # Chosen color flavor
     │   ├── useBatteryInfo.js      # Live temperature, power, voltage
-    │   ├── useChargeEstimate.js   # Charging speed + time to target
-    │   └── useSvgId.js            # Collision-free SVG def ids
+    │   └── useChargeEstimate.js   # Charging speed + time to target
     ├── premium/                   # Trial, plans, RevenueCat
     ├── providers/AlarmProvider.js # Alarm state for the UI
     ├── services/

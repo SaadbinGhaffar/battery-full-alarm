@@ -2,10 +2,11 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, glassSurface, jellies, jellySurface, radius, spacing, type } from '../../theme';
+import { colors, glassSurface, jellies, jellySurface, radius, spacing, type, wellSurface } from '../../theme';
 import { useFlavor } from '../../hooks/useFlavor';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { Gloss, JellyButton, JellyIconButton } from './Jelly';
+import { hapticToggle } from './haptics';
 
 /** Spring towards `target`; returns the value and how far it still has to go. */
 function useGooey(target) {
@@ -19,8 +20,8 @@ function useGooey(target) {
       return;
     }
     Animated.parallel([
-      Animated.spring(lead, { toValue: target, friction: 6, tension: 130, useNativeDriver: true }),
-      Animated.spring(trail, { toValue: target, friction: 5, tension: 60, useNativeDriver: true }),
+      Animated.spring(lead, { toValue: target, friction: 7, tension: 320, useNativeDriver: true }),
+      Animated.spring(trail, { toValue: target, friction: 5.5, tension: 150, useNativeDriver: true }),
     ]).start();
   }, [target, reduceMotion, lead, trail]);
   return { lead, trail };
@@ -39,12 +40,15 @@ export function JellySwitch({ value, onValueChange, accessibilityLabel }) {
   const scaleY = gap.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.65, 1, 0.65] });
   return (
     <Pressable
-      onPress={() => onValueChange(!value)}
+      onPress={() => {
+        hapticToggle();
+        onValueChange(!value);
+      }}
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value }}
       hitSlop={8}
-      style={[styles.track, value ? jellySurface(flavor.jelly, { glow: false }) : styles.trackOff]}
+      style={[styles.track, value ? jellySurface(flavor.jelly, { glow: false }) : wellSurface]}
     >
       <Animated.View style={[styles.knob, { transform: [{ translateX: x }, { scaleX }, { scaleY }] }]} />
     </Pressable>
@@ -81,7 +85,7 @@ export function JellySegments({ options, value, onChange, accessibilityLabel }) 
             },
           ]}
         >
-          <Gloss />
+          <Gloss streak={false} />
         </Animated.View>
       )}
       {options.map((o) => {
@@ -89,7 +93,10 @@ export function JellySegments({ options, value, onChange, accessibilityLabel }) 
         return (
           <Pressable
             key={o.key}
-            onPress={() => onChange(o.key)}
+            onPress={() => {
+              hapticToggle();
+              onChange(o.key);
+            }}
             style={styles.segment}
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
@@ -183,21 +190,20 @@ export function StepperRow({ title, subtitle, value, min, max, step = 1, wrap = 
 
 const styles = StyleSheet.create({
   track: { width: 62, height: 36, borderRadius: radius.pill, padding: 4, justifyContent: 'center' },
-  trackOff: { backgroundColor: colors.well, boxShadow: 'inset 0px 2px 6px rgba(0, 0, 0, 0.45), inset 0px -1px 2px rgba(255, 255, 255, 0.18)' },
   knob: {
     width: KNOB,
     height: KNOB,
     borderRadius: KNOB / 2,
     backgroundColor: '#FFFFFF',
-    boxShadow: 'inset 0px -4px 6px rgba(90, 50, 150, 0.28), 0px 2px 6px rgba(20, 0, 50, 0.4)',
+    backgroundImage: 'linear-gradient(180deg, #FFFFFF 45%, #D9CBF2 100%)',
+    elevation: 3,
   },
 
   segments: {
     flexDirection: 'row',
     padding: spacing.xs,
     borderRadius: radius.pill,
-    backgroundColor: colors.well,
-    boxShadow: 'inset 0px 2px 6px rgba(0, 0, 0, 0.35)',
+    ...wellSurface,
   },
   marker: { position: 'absolute', top: spacing.xs, bottom: spacing.xs, left: spacing.xs, borderRadius: radius.pill, overflow: 'hidden' },
   segment: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center' },

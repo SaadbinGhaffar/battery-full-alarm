@@ -25,7 +25,7 @@ export default function ChargingScreen({ visible, percent, jelly, charging, stat
           accessibilityLabel={`Battery ${percent ?? 'unknown'} percent, ${statusText}. Tap to close`}
         >
           <View style={styles.middle}>
-            <JellyTank percent={percent ?? 0} jelly={jelly} size={Math.min(width * 0.94, height * 0.5)} charging={charging}>
+            <JellyTank percent={percent ?? 0} jelly={jelly} size={Math.min(width * 0.78, height * 0.44)} charging={charging} gentle>
               <Text style={styles.percent} maxFontSizeMultiplier={1}>
                 {percent == null ? '--' : `${percent}%`}
               </Text>
