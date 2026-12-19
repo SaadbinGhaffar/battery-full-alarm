@@ -3,10 +3,14 @@
 A polished React Native (Expo) app that **sounds an alarm and notifies you the moment
 your phone finishes charging**, so you can unplug it and keep your battery healthy.
 
-- 🔋 Real‑time battery monitoring with a 10‑cell pixel battery and a giant 3D readout
+- 🔋 Real‑time battery monitoring shown as a wobbling tank of jelly
 - 🔔 Looping alarm sound + vibration + system notification when the target is hit
-- 🎯 Configurable charge target: **80% / 90% / 100%** (lower targets extend battery lifespan)
-- 🌅 **Retro 80s synthwave UI** — see below
+- 🎯 Configurable charge target: any level from **50% to 100%** (lower targets extend battery lifespan)
+- 🪫 **Low-battery**, 🌡️ **overheat** and 🚨 **anti-theft** (PIN-protected siren) alarms
+- 📈 **Insights**: live temperature, power, voltage and health, 48 h charts, charge log with a habit
+  score, CSV export
+- 🎵 6 alarm tones, volume, gentle fade-in, quiet hours, and 4 color flavors
+- 🍮 **Jelly UI** where everything squishes and wobbles (see below)
 - ⏰ A **real alarm** on Android: rings on the alarm volume (even in silent mode) with the app
   closed or the screen off, via a foreground-service monitor + a native alarm player
 
@@ -50,90 +54,83 @@ your phone finishes charging**, so you can unplug it and keep your battery healt
 
 ---
 
-## Retro design
+## Jelly design
 
-An orange‑led **80s synthwave / arcade** look:
+Glossy candy jelly on a deep berry night. Everything squashes, stretches and wobbles:
 
-- **Living backdrop** — a striped sun setting behind rim‑lit mountains, pixel stars, and a
-  neon perspective grid whose lines roll toward you: a slow drift on battery, fast while
-  charging ("energy flowing"), turbo on the alarm screen. Native-driver animation, CRT
-  scanlines and a vignette on top.
-- **Type** — *Press Start 2P* (pixel) for display text and *VT323* (CRT terminal) for readouts,
-  loaded via `expo-font` while the splash screen holds.
-- **Arcade lettering** — the charge % uses a solid 3D extrusion, an ink outline and a hard
-  shadow, and changes color by state: sunset yellow, **green** at target, **red** when low.
-- **Controls** — physical arcade push‑buttons that sink when pressed, pixel ON/OFF switches,
-  a scrolling LED ticker, a blinking terminal cursor, and a "SETTINGS" window with retro
-  title‑bar chrome.
-- **Alarm screen** — a "CHARGE COMPLETE!" arcade takeover with a screen flash, a
-  color‑cycling title (kept at 2.5 Hz, under the 3 Hz photosensitivity limit) and a big green
-  STOP button. The Android back button also stops it.
-- **Accessible** — honors the OS *Reduce Motion* setting (grid, ticker and flashes hold
-  still), labels every control for screen readers, and caps font scaling on pixel display text.
+- **The tank** (`JellyTank`): a jelly bubble filled with liquid up to the battery level. The surface
+  rolls in two waves, bubbles rise while charging, the rim morphs, and poking it makes it jiggle. It
+  turns **lime** at the target and **berry** when low. It also stars in the alarm, charging display,
+  intro, plan screen and habit score.
+- **Motion** (`motion.js`): one small set of springs. `useSquish` (press), `useWobble` (value changed),
+  `usePop` (entrance), `useLoop` + `sway` (endless drift). All on the native driver.
+- **Controls** (`Jelly.js`, `controls.js`, `JellySheet.js`): squishy buttons, switches whose knob
+  stretches as it travels, pickers with a gooey marker, sheets that bounce up.
+- **Flavors**: Mango, Berry, Blueberry and Lime recolor the whole app (Settings → Flavor).
+- **Type**: *Fredoka*, loaded via `expo-font` while the splash screen holds.
+- **Accessible**: holds still with the OS *Reduce Motion* setting, labels controls for screen readers,
+  and uses dark ink on bright jelly for contrast.
 
-All retro primitives live in `src/components/retro/` and read from one token file,
-`src/theme/index.js`.
+The parts live in `src/components/jelly/` and read from one token file, `src/theme/index.js`.
 
-**App icon** — a "battery alarm clock": a battery body with ringing twin bells, little feet
-and a glowing lightning bolt, on an orange sunset gradient with a faint retro grid. It ships as
-the launcher icon, Android adaptive icon (foreground, background and a monochrome version for
-themed icons), a glowing splash image, and a simplified battery-and-bolt status-bar icon.
+**App icon**: the jelly tank with a bolt. `python scripts/make_icons.py` draws every size from one SVG:
+launcher, Android adaptive layers (plus a monochrome one for themed icons), splash, status bar,
+favicon and the Play Store icon.
 
-## Ads (Google AdMob)
+## Paid access (RevenueCat)
 
-Powered by `react-native-google-mobile-ads`. All ad code lives in `src/ads/`.
+Charged is a **paid app with a 3-day free trial and no ads**. Everything is unlocked during the trial;
+afterwards the paywall replaces the app and background monitoring stops until there's a plan. All
+billing code lives in `src/premium/`.
 
-| Format | Where | Unit (release builds) |
-| --- | --- | --- |
-| Anchored adaptive **banner** | Full-width at the bottom of the home screen | `ca-app-pub-2685624187820858/2314147961` |
-| **Native Advanced** | Retro "AD" card inside Settings | `ca-app-pub-2685624187820858/5927099079` |
+| File | Job |
+| --- | --- |
+| `premiumConfig.js` | **The one file to edit**: RevenueCat key, product ids, trial length, links |
+| `accessState.js` | The rule "active plan or unfinished trial", shared by the UI and background readers |
+| `purchases.js` | Guarded wrapper around `react-native-purchases` |
+| `PremiumProvider.js` | React view: trial countdown, plans, buy, restore |
 
-The Android **App ID** (`ca-app-pub-2685624187820858~3600318632`) is set in `app.json` under the
-`react-native-google-mobile-ads` plugin. Ad units live in `src/ads/adConfig.js`.
+**How the trial works.** It starts on the first launch and needs no card. The app runs it itself
+so users can start without a Google Play sign-up. RevenueCat is configured with a
+one-way hash of the app-scoped Android ID, so a reinstall finds the same customer: the plan comes back
+by itself, and the trial doesn't restart (the earlier of the local start and RevenueCat's "first seen"
+date counts). Notifications go out one day before the end and at the end.
 
-How it behaves:
+> ⚠️ **The RevenueCat key is set, so a release build locks after the trial.** Don't publish before the
+> three products are active in Play Console, or users would have no way to pay. Development builds use
+> RevenueCat's Test Store (pretend purchases), and *Settings → Developer* can end or restart the trial.
 
-- **Debug builds always use Google's test ads**, release builds use the real units. Never tap
-  your own live ads: AdMob treats it as invalid traffic and can suspend the account. To test
-  a *release* build safely, add your phone under **AdMob → Settings → Test devices**.
-- **Consent first.** On launch the app runs Google's UMP consent flow (`AdsProvider`); the SDK is
-  only initialized, and ads only requested, once `canRequestAds` is true. Where required, Settings
-  shows a **PRIVACY OPTIONS** button so users can change their choice. App measurement is delayed
-  until then (`delayAppMeasurementInit`).
-- **Never breaks the app.** In Expo Go, offline, on no-fill or without consent, ad slots
-  collapse to nothing. The SDK is loaded lazily so a missing native module can't crash startup.
-- **Policy-minded placement.** No ads on the "CHARGE COMPLETE!" alarm screen (accidental-click
-  risk next to STOP). The banner has clear spacing from the TEST ALERT button. The native card
-  shows an **AD** badge, the SDK's AdChoices icon, a ≥120dp media view, and unaltered advertiser
-  text.
-- **iOS:** the given App ID is Android's. `app.json` uses Google's sample iOS App ID so iOS builds
-  don't crash, and release iOS builds show no ads until you create an iOS app in AdMob and fill
-  in `iosAppId` + the `ios` units in `adConfig.js`.
+Default prices (set the real ones in Play Console): **$2.99/month · $9.99/year · $19.99 lifetime**.
 
-One-time AdMob console setup (only you can do these):
+### Store setup
 
-1. **Privacy & messaging → create a GDPR message** (and a US-states message if you serve the US).
-   Without one, the consent form can't appear and EEA/UK users will get no ads.
-2. **Publish an `app-ads.txt`** on your developer website and link that site in your Play Store
-   listing. AdMob limits ad serving for apps without it.
-3. In Play Console, declare **"Contains ads"** and complete the **Data safety** form
-   (the Ads SDK collects device identifiers).
+1. **Play Console → Monetize**: create subscriptions `charged_pro_monthly` (base plan id `monthly`) and
+   `charged_pro_annual` (base plan id `yearly`), each auto-renewing and **no** free-trial offer,
+   and the one-time product `charged_pro_lifetime`. A build that contains the billing library must be
+   uploaded (internal testing is enough) before products can be created.
+2. **RevenueCat → Apps → Charged (Play Store)**: upload the Play service-account JSON.
+3. Done in RevenueCat on 2026-12-19: the Play Store app, the three products, the entitlement **`pro`**,
+   and the default offering with `$rc_monthly`, `$rc_annual` and `$rc_lifetime`. Keep the project's restore behavior on
+   **"Transfer to new App User ID"**, so a plan can move to a new phone.
+4. Test a purchase with a **license tester** account from the internal-testing track.
 
 ## How it works
 
 | Concern | Implementation |
 | --- | --- |
 | **Battery state** | `src/hooks/useBatteryMonitor.js` subscribes to `expo-battery` level + state listeners and re‑checks on app foreground. |
-| **When to ring** | `src/services/chargeAlert.js` is the single decision point. Every reader (open app, foreground service, background task) feeds readings in; it rings once per charging session, re‑arms on unplug / drop below target, and stops the alarm when you unplug. |
+| **When to ring** | `src/services/chargeAlert.js` is the single decision point. Every reader (open app, foreground service, background task) feeds readings in; each alarm (full, low, overheat, anti-theft) rings once per session and re‑arms with hysteresis. |
+| **Diagnostics** | `BatteryInfo.kt` in `modules/charged-alarm` reads temperature, voltage, current, cycles and charge counter; `src/services/nativeAlarm.js` is the safe JS side. Phones that don't report a value show N/A. |
+| **History** | `src/services/history.js` logs every reading on the device (also in the background); `src/services/insights.js` derives the habit score, health and CSV. |
 | **Alarm** | `src/services/alarm.js`. On Android it drives the local native module `modules/charged-alarm` (MediaPlayer on the **ALARM** stream with a wake lock, alarm‑usage vibration, 10‑min safety stop). Elsewhere it falls back to `expo-audio` + `Vibration`. `AlarmProvider` mirrors its state for the UI. |
-| **Notifications** | `src/services/notifications.js`: channel setup, a **STOP ALARM** action button, and the alert. On Android the alert channel is silent because the native alarm does the ringing. |
+| **Notifications** | `src/services/notifications.js`: channel setup, a **Stop alarm** action button, and the alert. On Android the alert channel is silent because the native alarm does the ringing. |
 | **Background (fallback)** | `src/services/backgroundTask.js` registers an `expo-background-task` that checks the battery when the OS wakes the app (~15 min). Used on iOS and when the background alarm is off. |
 | **Background alarm (Android)** | `src/services/foregroundService.js` + `plugins/withBatteryForegroundService.js` run a `react-native-background-actions` foreground service that listens for battery broadcasts (plus a 15s poll) so the alarm rings the instant the target is hit, even with the app closed. On by default. |
 | **Settings** | `src/hooks/useSettings.js` persists preferences in AsyncStorage via React context. |
-| **UI** | Retro primitives in `src/components/retro/` (`RetroScene`, `RetroText`, `PixelBattery`, `ArcadeButton`, `RetroSwitch`, `Marquee`, …) composed by `HomeScreen`, `SettingsModal` and `AlarmOverlay`, themed from `src/theme/index.js`. |
+| **UI** | Jelly parts in `src/components/jelly/` (`JellyTank`, `JellyScene`, `Jelly`, `controls`, `JellySheet`, `motion`) composed by the screens, themed from `src/theme/index.js`. |
 
-The alarm tone (`assets/alarm.wav`) and all app icons were generated for this project —
-they aren't placeholders.
+The default tone (`assets/alarm.wav`) and all app icons were generated for this project. The other
+tones come from `python scripts/make_tones.py`, the icons from `python scripts/make_icons.py`.
 
 ---
 
@@ -170,7 +167,7 @@ Then scan the QR code with the Expo Go app. In Expo Go you still get the **live 
 gauge, the in‑app alarm, vibration, and local notifications** (with the default system sound).
 The **custom alarm sound in notifications** and the **background task** require a dev build.
 
-> 💡 Use the **"Test alert"** button on the home screen to hear the alarm and see the
+> 💡 Use the **"Test alarm"** button on the home screen to hear the alarm and see the
 > full‑screen "charged" state at any charge level.
 
 ---
@@ -224,17 +221,21 @@ this with two layers:
 Battery_Charger_Notification/
 ├── App.js                         # Providers + root screen
 ├── app.json                       # Expo config (plugins, icons, permissions)
-├── plugins/
-│   └── withBatteryForegroundService.js  # Config plugin: Android 14 FGS manifest
+├── plugins/                       # Config plugins: foreground service, optional hardware, launch mode
+├── modules/charged-alarm/         # Native Android alarm player, tones, battery diagnostics
 ├── assets/                        # Generated icons, splash, alarm.wav
 └── src/
     ├── constants.js               # Keys, defaults, thresholds, FGS config
-    ├── theme/index.js             # Retro tokens: palette, fonts, type presets
+    ├── theme/index.js             # Jelly tokens: materials, flavors, type
     ├── hooks/
     │   ├── useSettings.js         # Persisted settings (context)
     │   ├── useBatteryMonitor.js   # Real-time detection core
     │   ├── useReducedMotion.js    # OS "reduce motion" setting
+    │   ├── useFlavor.js           # Chosen color flavor
+    │   ├── useBatteryInfo.js      # Live temperature, power, voltage
+    │   ├── useChargeEstimate.js   # Charging speed + time to target
     │   └── useSvgId.js            # Collision-free SVG def ids
+    ├── premium/                   # Trial, plans, RevenueCat
     ├── providers/AlarmProvider.js # Alarm state for the UI
     ├── services/
     │   ├── alarm.js                # The alarm (native on Android, expo-audio fallback)
@@ -244,9 +245,13 @@ Battery_Charger_Notification/
     │   ├── backgroundTask.js       # Best-effort background net
     │   └── foregroundService.js    # Android background alarm monitor
     ├── components/
-    │   ├── retro/                  # Scene, text, panel, buttons, switch, battery, ticker…
-    │   ├── SettingsModal.js        # Retro settings window
-    │   └── AlarmOverlay.js         # "CHARGE COMPLETE!" takeover
+    │   ├── jelly/                  # Tank, backdrop, buttons, controls, sheet, icons, motion
+    │   ├── Onboarding.js           # First-run intro + trial terms
+    │   ├── Paywall.js              # Plan picker (full screen or modal)
+    │   ├── InsightsModal.js        # Live / charts / log
+    │   ├── SettingsModal.js        # Settings sheet
+    │   ├── ChargingScreen.js       # Full-screen charging display
+    │   └── AlarmOverlay.js         # Alarm takeover
     └── screens/HomeScreen.js       # Main UI
 ```
 

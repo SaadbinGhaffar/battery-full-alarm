@@ -8,6 +8,19 @@ this repo.
 
 ## Release log
 
+### Version 1.1.0 (2026-12-19): paid app, no ads
+Charged is now **free to install, with a 3-day trial and then a paid plan**. Before releasing:
+1. Follow README → *Paid access → Store setup* (Play products, service-account JSON). RevenueCat and
+   the key are done. **The app now locks after the trial, so the products must be active first.**
+2. Push `docs/` so `terms.html` and the new `privacy.html` are live: the paywall links to both.
+3. Update these Play Console forms: Ads → **No**, Content rating → Digital purchases **Yes**, Data
+   safety → section 6 below, App access → explain the 3-day trial and give reviewers a way in (a
+   license tester or promo code).
+4. Say "3-day free trial, then a paid plan" in the store description, and remove any "free" claims in
+   all 11 languages.
+5. Leave `docs/app-ads.txt` and the AdMob units alone until hardly anyone is on 1.0.x: those versions
+   still show ads.
+
 ### Next release (2026-11-20, versionCode 11)
 - **R8 on** (Play flagged "DEX code optimization — Obfuscation 0%"):
   `expo-build-properties` minify + resource shrinking, plus the keep rule
@@ -77,7 +90,7 @@ The policy must be a public URL. Enable Pages once:
 - App name: `Charged: Battery Full Alarm`
 - Default language: English (US)
 - App or game: **App**
-- Free or paid: **Free**
+- Free or paid: **Free** (the plan is an in-app purchase; a "Paid" app can't offer a trial)
 - Accept the declarations.
 
 ---
@@ -94,19 +107,19 @@ Paste everything from `store/play-store-listing.md` and upload the graphics from
 Paste: `https://saadbinghaffar.github.io/battery-full-alarm/privacy.html`
 
 ### 5b. Ads
-- "Does your app contain ads?" → **Yes**.
+- "Does your app contain ads?" → **No** (from 1.1.0).
 
 ### 5c. Content rating (IARC questionnaire)
 - Category: **Utility / Productivity / Other**
 - Violence, sexual content, profanity, drugs, gambling → **No** to all
-- Does the app share user location? → **No** (we don't; AdMob uses coarse IP only)
-- Digital purchases → **No**
-- "Does the app contain ads?" → **Yes**
+- Does the app share user location? → **No**
+- Digital purchases → **Yes**
+- "Does the app contain ads?" → **No**
 - Expected result: **Everyone / PEGI 3**.
 
 ### 5d. Target audience & content
 - Target age group: **13+** (do **not** select an under-13 group — that triggers the stricter
-  Families policy and is not appropriate for an ad-supported utility).
+  Families policy).
 - "Is your app designed for children?" → **No**.
 
 ### 5e. Data safety  → see section 6 below.
@@ -119,26 +132,20 @@ Paste: `https://saadbinghaffar.github.io/battery-full-alarm/privacy.html`
 
 ## 6. Data safety form answers **[you]**
 
-**Does your app collect or share any of the required user data types?** → **Yes**
-(the AdMob SDK does, even though the app itself keeps battery data on-device).
+**Does your app collect or share any of the required user data types?** → **Yes** (RevenueCat, for
+purchases)
 
 **Is all collected data encrypted in transit?** → **Yes**
-**Do you provide a way for users to request data deletion?** → **Yes** — there's no account; data
-is removed on uninstall, and users can reset their advertising ID / change consent in-app and in
-device settings. (Point to the privacy policy.)
-
-Declare these data types (all collected by Google AdMob):
+**Do you provide a way for users to request data deletion?** → **Yes**: by email, see the privacy policy.
 
 | Data type | Collected | Shared | Purpose | Optional? |
 | --- | --- | --- | --- | --- |
-| Device or other IDs (advertising ID) | Yes | Yes | Advertising/marketing, Analytics, Fraud prevention | Required |
-| Location → Approximate location | Yes | Yes | Advertising/marketing | Required |
-| App activity → app interactions (ad interactions) | Yes | Yes | Advertising/marketing, Analytics | Required |
-| App info & performance → Crash logs & diagnostics | Yes | No | Analytics, App functionality | Required |
+| Financial info → Purchase history | Yes | No | App functionality, Analytics | Required |
+| Device or other IDs (hashed app-scoped ID) | Yes | No | App functionality, Fraud prevention | Required |
 
-> These reflect Google's published AdMob data-disclosure guidance. If Google updates its guidance,
-> follow the latest at: support.google.com/admob/answer/11140316 . The app collects **no** names,
-> emails, photos, contacts, messages, files, or precise location.
+> RevenueCat is a service provider, so this is "collected", not "shared". Check the answers against
+> revenuecat.com/docs/platform-resources/google-platform-resources/google-plays-data-safety before
+> submitting. Battery data, charge history and the PIN never leave the phone, so they aren't declared.
 
 ---
 
@@ -183,8 +190,7 @@ lists it from an older bundle, it disappears once the new bundle replaces the ol
 
 ## 9. Create a release **[you]**
 1. Start with **Testing → Internal testing** (instant, add your own email as a tester) to confirm
-   the build installs and ads/consent behave. Add your phone as an **AdMob test device** first so
-   you don't tap live ads.
+   the build installs and a test purchase unlocks it.
 2. If on a personal account, run the required **Closed testing** (12 testers / 14 days).
 3. Then **Production → Create new release**:
    - Upload `builds/Charged-1.0.0-vc5-release.aab`.
@@ -194,19 +200,9 @@ lists it from an older bundle, it disappears once the new bundle replaces the ol
 
 ---
 
-## 10. In AdMob **[you]**
-- **Privacy & messaging → GDPR:** create and publish a consent message (and a US-states message if
-  you serve the US). Without it, the in-app consent form can't appear and EEA/UK users get no ads.
-- **app-ads.txt:** add your site URL (section 2) so AdMob can verify it.
-- **Link** the AdMob app to your Play Console app once it's live, and confirm the ad unit IDs match
-  those in `src/ads/adConfig.js`.
-
----
-
 ## Quick reference — IDs & URLs
 - Package: `com.fathomstack.charged`
-- AdMob App ID (Android): `ca-app-pub-2685624187820858~3600318632`
-- Banner unit: `ca-app-pub-2685624187820858/2314147961`
-- Native unit: `ca-app-pub-2685624187820858/5927099079`
+- Products: `charged_pro_monthly`, `charged_pro_annual`, `charged_pro_lifetime`; entitlement `pro`
+- Terms: `https://saadbinghaffar.github.io/battery-full-alarm/terms.html`
 - Privacy policy: `https://saadbinghaffar.github.io/battery-full-alarm/privacy.html`
 - Repo: `https://github.com/SaadbinGhaffar/battery-full-alarm`

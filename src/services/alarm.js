@@ -9,29 +9,19 @@
  * Elsewhere (iOS, Expo Go, web): falls back to expo-audio + JS vibration, which
  * only rings reliably while the app is open.
  */
-import { AppState, Platform, Vibration } from 'react-native';
-import { requireOptionalNativeModule } from 'expo';
+import { AppState, Vibration } from 'react-native';
 import { createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 
 import { VIBRATION_PATTERN } from '../constants';
+import { NativeAlarm, isNativeRinging, nativeRingingKind } from './nativeAlarm';
 
-const NativeAlarm = Platform.OS === 'android' ? requireOptionalNativeModule('ChargedAlarm') : null;
 const ALARM_SOURCE = require('../../assets/alarm.wav');
-
-/** True when the native alarm (rings in the background) is available. */
-export const hasNativeAlarm = !!NativeAlarm;
-
-function nativeRinging() {
-  try {
-    return !!NativeAlarm && NativeAlarm.isRinging();
-  } catch {
-    return false;
-  }
-}
 
 // The native alarm can outlive a JS runtime (e.g. started by the background
 // task), so pick up an alarm that is already ringing.
-let state = { ringing: nativeRinging(), percent: null };
+// `kind` is 'charge' | 'low' | 'heat' | 'theft': the UI presents each differently
+// (anti-theft needs a PIN to stop).
+let state = { ringing: isNativeRinging(), percent: null, kind: nativeRingingKind() ?? 'charge' };
 const listeners = new Set();
 let fallbackPlayer = null;
 
@@ -56,7 +46,7 @@ function getFallbackPlayer() {
  * Start ringing. `percent` is shown on the in-app alarm screen.
  *
  * On Android the native alarm also shows the notification (`title`/`body`)
- * whose STOP ALARM button works with the screen off; it's shown whenever the
+ * whose Stop alarm button works with the screen off; it's shown whenever the
  * alarm rings, or when `notify` is set. Elsewhere the caller posts its own
  * notification.
  */
@@ -67,10 +57,15 @@ export function startAlarm({
   notify = false,
   title = 'Charged',
   body = '',
+  kind = 'charge',
+  tone = 'classic',
+  volume = 1,
+  fadeIn = false,
+  maxVolume = false,
 } = {}) {
   if (NativeAlarm) {
     try {
-      NativeAlarm.start(sound, vibration, notify, title, body);
+      NativeAlarm.start({ sound, vibrate: vibration, notify, title, body, kind, tone, volume, fadeIn, maxVolume });
     } catch {
       // fall through: the notification still alerts the user
     }
@@ -79,7 +74,7 @@ export function startAlarm({
       try {
         const player = getFallbackPlayer();
         player.loop = true;
-        player.volume = 1;
+        player.volume = volume;
         player.seekTo(0);
         player.play();
       } catch {
@@ -88,7 +83,7 @@ export function startAlarm({
     }
     if (vibration) Vibration.vibrate(VIBRATION_PATTERN, true);
   }
-  setState({ ringing: true, percent });
+  setState({ ringing: true, percent, kind });
 }
 
 /** Silence the alarm (safe to call when it isn't ringing). */
@@ -116,7 +111,7 @@ export function getAlarmState() {
 
 /** Is anything ringing right now — this runtime's alarm or the native one? */
 export function isAlarmRinging() {
-  return state.ringing || nativeRinging();
+  return state.ringing || isNativeRinging();
 }
 
 /** Subscribe to ring state changes; returns an unsubscribe function. */
@@ -138,6 +133,6 @@ try {
 // a safety timeout, and it may have been started from another JS runtime.
 AppState.addEventListener('change', (next) => {
   if (next !== 'active' || !NativeAlarm) return;
-  const ringing = nativeRinging();
-  if (ringing !== state.ringing) setState({ ringing });
+  const ringing = isNativeRinging();
+  if (ringing !== state.ringing) setState({ ringing, kind: nativeRingingKind() ?? state.kind });
 });

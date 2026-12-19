@@ -16,6 +16,7 @@ export function AlarmProvider({ children }) {
     () => ({
       isAlarming: alarm.ringing,
       alarmPercent: alarm.percent,
+      alarmKind: alarm.kind,
       start: startAlarm,
       stop: stopAlarm,
     }),

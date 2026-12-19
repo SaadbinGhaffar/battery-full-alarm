@@ -1,189 +1,343 @@
-import React from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert, AppState, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Constants from 'expo-constants';
 
-import { colors, spacing, type } from '../theme';
-import { THRESHOLD_OPTIONS } from '../constants';
-import ArcadeButton from './retro/ArcadeButton';
-import PixelIcon from './retro/PixelIcon';
-import RetroSwitch from './retro/RetroSwitch';
-import Scanlines from './retro/Scanlines';
-import NativeAdCard from '../ads/NativeAdCard';
-import { useAds } from '../ads/AdsProvider';
+import { colors, flavors, glassSurface, jellies, jellySurface, radius, spacing, type } from '../theme';
+import { ALARM_VOLUME, CUSTOM_THRESHOLD, HEAT_ALARM, HOURS, LOW_ALARM, THRESHOLD_OPTIONS, TONES } from '../constants';
+import { useFlavor } from '../hooks/useFlavor';
+import { useSettings } from '../hooks/useSettings';
+import { MANAGE_SUBSCRIPTION_URL, PRIVACY_URL, TERMS_URL } from '../premium/premiumConfig';
+import { usePremium } from '../premium/PremiumProvider';
+import {
+  hasNativeAlarm,
+  isUnrestricted,
+  openBatterySettings,
+  previewTone,
+  stopTonePreview,
+} from '../services/nativeAlarm';
+import { formatCountdown, formatHour, formatTemp } from '../utils/format';
+import { IconBlob, JellyButton, JellyPressable } from './jelly/Jelly';
+import JellySheet, { SHEET_BOTTOM } from './jelly/JellySheet';
+import { ButtonRow, JellySegments, Section, StepperRow, ToggleRow } from './jelly/controls';
+
+const SUPPORT_EMAIL = 'saadghaffar97@gmail.com';
 
 const TARGET_HINTS = {
-  80: 'BEST FOR BATTERY LIFESPAN',
-  90: 'BALANCED: HEALTH + RANGE',
-  100: 'MAXIMUM CHARGE',
+  80: 'Best for battery lifespan',
+  90: 'A balance of health and range',
+  100: 'Maximum charge',
 };
 
-function Section({ title, children }) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionLabel}>{`> ${title}`}</Text>
-      <View style={styles.inset}>{children}</View>
-    </View>
-  );
-}
+/** Trial countdown or the active plan. */
+function PlanCard({ onOpenPaywall }) {
+  const { isPro, trial, plan } = usePremium();
 
-function ToggleRow({ title, subtitle, value, onChange, last }) {
-  return (
-    <View style={[styles.row, last && styles.rowLast]}>
-      <View style={styles.rowText}>
-        <Text style={styles.rowTitle}>{title}</Text>
-        <Text style={styles.rowSubtitle}>{subtitle}</Text>
-      </View>
-      <RetroSwitch value={value} onValueChange={onChange} accessibilityLabel={title} />
-    </View>
-  );
-}
-
-export default function SettingsModal({ visible, onClose, settings, update }) {
-  const insets = useSafeAreaInsets();
-  const { privacyOptionsRequired, showPrivacyOptions } = useAds();
-  const set = (key) => (value) => update({ [key]: value });
-
-  return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close settings" />
-        <Scanlines opacity={0.3} />
-
-        <View style={[styles.window, { paddingBottom: insets.bottom + spacing.lg }]}>
-          {/* Retro window title bar */}
-          <View style={styles.titleBar}>
-            <Text style={styles.titleText}>SETTINGS</Text>
-            <View style={styles.titleStripes}>
-              {[0, 1, 2, 3].map((i) => (
-                <View key={i} style={styles.titleStripe} />
-              ))}
-            </View>
-            <ArcadeButton
-              scheme="dark"
-              size="sm"
-              onPress={onClose}
-              accessibilityLabel="Close settings"
-              icon={<PixelIcon name="close" size={2} color={colors.cream} />}
-            />
+  if (trial) {
+    return (
+      <View style={styles.plan}>
+        <View style={styles.planRow}>
+          <IconBlob icon="clock" jelly="grape" />
+          <View style={styles.planText}>
+            <Text style={styles.planTitle}>Free trial</Text>
+            <Text style={styles.planDetail}>{`${formatCountdown(trial.msLeft)} left`}</Text>
           </View>
-
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-            <Section title="CHARGE TARGET">
-              <View style={styles.targets}>
-                {THRESHOLD_OPTIONS.map((opt) => {
-                  const selected = settings.threshold === opt;
-                  return (
-                    <ArcadeButton
-                      key={opt}
-                      label={`${opt}%`}
-                      size="sm"
-                      scheme={selected ? 'orange' : 'dark'}
-                      active={selected}
-                      onPress={() => update({ threshold: opt })}
-                      accessibilityLabel={`Alert at ${opt} percent`}
-                      style={styles.target}
-                    />
-                  );
-                })}
-              </View>
-              <Text style={styles.targetHint}>{TARGET_HINTS[settings.threshold]}</Text>
-            </Section>
-
-            <Section title="ALERTS">
-              <ToggleRow title="MONITORING" subtitle="Master switch for charge alerts" value={settings.enabled} onChange={set('enabled')} />
-              <ToggleRow title="ALARM SOUND" subtitle="Loop the alarm when charged" value={settings.sound} onChange={set('sound')} />
-              <ToggleRow title="VIBRATION" subtitle="Buzz while the alarm rings" value={settings.vibration} onChange={set('vibration')} />
-              <ToggleRow title="NOTIFICATION" subtitle="System alert, works in background" value={settings.notification} onChange={set('notification')} />
-              <ToggleRow title="KEEP SCREEN ON" subtitle="Stay awake while plugged in" value={settings.keepAwake} onChange={set('keepAwake')} last />
-            </Section>
-
-            {Platform.OS === 'android' && (
-              <Section title="BACKGROUND">
-                <ToggleRow
-                  title="BACKGROUND ALARM"
-                  subtitle="Rings the moment you hit the target, even with the app closed or the screen off. Shows a small ongoing notification."
-                  value={settings.exactBackground}
-                  onChange={set('exactBackground')}
-                  last
-                />
-              </Section>
-            )}
-
-            {/* Required by Google's consent policy wherever a consent form applies. */}
-            {privacyOptionsRequired && (
-              <Section title="ADS & PRIVACY">
-                <View style={styles.privacyRow}>
-                  <Text style={styles.rowSubtitle}>Review or change how ads use your data.</Text>
-                  <ArcadeButton label="PRIVACY OPTIONS" size="sm" scheme="dark" onPress={showPrivacyOptions} />
-                </View>
-              </Section>
-            )}
-
-            <NativeAdCard style={styles.nativeAd} />
-
-            <Text style={styles.footnote}>
-              {Platform.OS === 'android'
-                ? 'The alarm rings on your ALARM volume, even in silent mode. Unplug the charger or tap STOP to silence it. With the background alarm off, CHARGED can only send a notification when closed, and it may arrive up to ~15 min late.'
-                : 'CHARGED watches your battery live while open. In the background the system wakes the app every so often, so a background alert may arrive a little late.'}
-            </Text>
-          </ScrollView>
+          <JellyButton small label="See plans" onPress={onOpenPaywall} />
         </View>
       </View>
-    </Modal>
+    );
+  }
+  if (!isPro) return null;
+
+  const date = plan?.expiresAt ? new Date(plan.expiresAt).toLocaleDateString() : null;
+  const detail = !plan ? 'Thank you!' : date ? `${plan.willRenew ? 'Renews' : 'Ends'} ${date}` : 'Lifetime. Thank you!';
+  return (
+    <View style={styles.plan}>
+      <View style={styles.planRow}>
+        <IconBlob icon="check" jelly="lime" />
+        <View style={styles.planText}>
+          <Text style={styles.planTitle}>Plan active</Text>
+          <Text style={styles.planDetail}>{detail}</Text>
+        </View>
+        {!!date && <JellyButton small quiet label="Manage" onPress={() => Linking.openURL(MANAGE_SUBSCRIPTION_URL)} />}
+      </View>
+    </View>
+  );
+}
+
+/** Tap a tone to pick it and hear it. */
+function TonePicker({ value, onChange }) {
+  const flavor = useFlavor();
+  return (
+    <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel="Alarm tone">
+      {TONES.map((tone) => {
+        const on = tone.key === value;
+        return (
+          <JellyPressable
+            key={tone.key}
+            jelly={on ? flavor.jelly : undefined}
+            glow={false}
+            onPress={() => onChange(tone.key)}
+            style={styles.toneWrap}
+            contentStyle={styles.tone}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={tone.label}
+          >
+            <Text style={[styles.toneLabel, on && { color: jellies[flavor.jelly].ink }]} maxFontSizeMultiplier={1.15}>
+              {tone.label}
+            </Text>
+          </JellyPressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Four jelly drops; picking one recolors the whole app. */
+function FlavorPicker({ value, onChange }) {
+  return (
+    <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel="Flavor">
+      {Object.entries(flavors).map(([key, flavor]) => {
+        const on = key === value;
+        return (
+          <JellyPressable
+            key={key}
+            onPress={() => onChange(key)}
+            style={styles.flavorWrap}
+            contentStyle={[styles.flavor, on && styles.flavorOn]}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={flavor.label}
+          >
+            <View style={[styles.drop, jellySurface(flavor.jelly)]}>
+              <View style={styles.dropShine} />
+            </View>
+            <Text style={[styles.flavorLabel, on && { color: colors.text }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>
+              {flavor.label}
+            </Text>
+          </JellyPressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Whether Android lets the background alarm run freely; re-read on return. */
+function useUnrestricted(visible) {
+  const [value, setValue] = useState(true);
+  useEffect(() => {
+    if (!visible) return undefined;
+    const read = () => setValue(isUnrestricted());
+    const first = setTimeout(read, 0);
+    const sub = AppState.addEventListener('change', (next) => next === 'active' && read());
+    return () => {
+      clearTimeout(first);
+      sub.remove();
+    };
+  }, [visible]);
+  return value;
+}
+
+export default function SettingsModal({ visible, onClose, pinSet, onOpenPaywall, onToggleAntiTheft, onChangePin }) {
+  const { settings, update } = useSettings();
+  const { restore, debug } = usePremium();
+  const unrestricted = useUnrestricted(visible);
+  const set = (key) => (value) => update({ [key]: value });
+  const percent = (v) => `${v}%`;
+  const isAndroid = Platform.OS === 'android';
+
+  const close = useCallback(() => {
+    stopTonePreview();
+    onClose();
+  }, [onClose]);
+
+  const pickTone = (tone) => {
+    update({ tone });
+    previewTone(tone, settings.alarmVolume / 100);
+  };
+
+  const changeVolume = (alarmVolume) => {
+    update({ alarmVolume });
+    previewTone(settings.tone, alarmVolume / 100);
+  };
+
+  const onRestore = async () => {
+    const result = await restore();
+    if (result.error) Alert.alert('Couldn’t restore', 'Please check your connection and try again.');
+    else if (result.customer.pro) Alert.alert('Plan restored', 'Your plan is active on this phone.');
+    else Alert.alert('Nothing to restore', 'There’s no active plan on this Google Play account.');
+  };
+
+  return (
+    <JellySheet visible={visible} title="Settings" onClose={close}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <PlanCard onOpenPaywall={onOpenPaywall} />
+
+        <Section title="Charge target">
+          <View style={styles.target}>
+            <JellySegments
+              accessibilityLabel="Charge target"
+              options={THRESHOLD_OPTIONS.map((v) => ({ key: v, label: percent(v), accessibilityLabel: `Alert at ${v} percent` }))}
+              value={settings.threshold}
+              onChange={set('threshold')}
+            />
+            <Text style={styles.hint}>{TARGET_HINTS[settings.threshold] ?? 'Your own target'}</Text>
+          </View>
+          <StepperRow title="Fine tune" {...CUSTOM_THRESHOLD} value={settings.threshold} format={percent} onChange={set('threshold')} />
+        </Section>
+
+        <Section title="Alarms">
+          <ToggleRow title="Monitoring" subtitle="Master switch for the three alarms below" value={settings.enabled} onChange={set('enabled')} />
+          <ToggleRow title="Full charge" subtitle="Ring when the target is reached" value={settings.fullAlarmEnabled} onChange={set('fullAlarmEnabled')} />
+          <ToggleRow title="Low battery" subtitle="Ring before your phone dies" value={settings.lowAlarmEnabled} onChange={set('lowAlarmEnabled')} />
+          {settings.lowAlarmEnabled && (
+            <StepperRow
+              title="Ring at"
+              min={LOW_ALARM.min}
+              max={LOW_ALARM.max}
+              step={LOW_ALARM.step}
+              value={settings.lowAlarmThreshold}
+              format={percent}
+              onChange={set('lowAlarmThreshold')}
+            />
+          )}
+          {hasNativeAlarm && (
+            <ToggleRow title="Overheat" subtitle="Ring when the battery gets too hot" value={settings.heatAlarmEnabled} onChange={set('heatAlarmEnabled')} />
+          )}
+          {hasNativeAlarm && settings.heatAlarmEnabled && (
+            <StepperRow
+              title="Ring above"
+              min={HEAT_ALARM.min}
+              max={HEAT_ALARM.max}
+              step={HEAT_ALARM.step}
+              value={settings.heatAlarmTemp}
+              format={(v) => formatTemp(v, settings.fahrenheit, 0)}
+              onChange={set('heatAlarmTemp')}
+            />
+          )}
+          <ToggleRow
+            title="Anti-theft"
+            subtitle="Siren if the charger is pulled. Only your PIN stops it."
+            value={settings.antiTheftEnabled}
+            onChange={onToggleAntiTheft}
+          />
+          {pinSet && <ButtonRow title="PIN" subtitle="4 digits, stored on this phone" label="Change" onPress={onChangePin} />}
+        </Section>
+
+        <Section title="Sound">
+          <ToggleRow title="Alarm sound" subtitle="Plays at your alarm volume, even in silent mode" value={settings.sound} onChange={set('sound')} />
+          {hasNativeAlarm && settings.sound && <TonePicker value={settings.tone} onChange={pickTone} />}
+          {settings.sound && (
+            <StepperRow title="Volume" {...ALARM_VOLUME} value={settings.alarmVolume} format={percent} onChange={changeVolume} />
+          )}
+          {hasNativeAlarm && settings.sound && (
+            <ToggleRow title="Gentle start" subtitle="Fade in over 20 seconds" value={settings.fadeIn} onChange={set('fadeIn')} />
+          )}
+          <ToggleRow title="Vibration" subtitle="Buzz while an alarm rings" value={settings.vibration} onChange={set('vibration')} />
+        </Section>
+
+        <Section title="Quiet hours">
+          <ToggleRow
+            title="Mute at night"
+            subtitle="No alarm sound in these hours. The anti-theft siren still sounds."
+            value={settings.quietHoursEnabled}
+            onChange={set('quietHoursEnabled')}
+          />
+          {settings.quietHoursEnabled && (
+            <StepperRow title="From" {...HOURS} wrap value={settings.quietStart} format={formatHour} onChange={set('quietStart')} />
+          )}
+          {settings.quietHoursEnabled && (
+            <StepperRow title="Until" {...HOURS} wrap value={settings.quietEnd} format={formatHour} onChange={set('quietEnd')} />
+          )}
+        </Section>
+
+        <Section title="Notifications">
+          <ToggleRow title="Alarm notification" subtitle="Show a system alert with the alarm" value={settings.notification} onChange={set('notification')} />
+          <ToggleRow title="Plug buzz" subtitle="Short buzz when the charger connects" value={settings.plugAlert} onChange={set('plugAlert')} />
+          <ToggleRow title="Daily reminder" subtitle="A nudge to charge your phone" value={settings.chargeReminderEnabled} onChange={set('chargeReminderEnabled')} />
+          {settings.chargeReminderEnabled && (
+            <StepperRow title="Remind at" {...HOURS} wrap value={settings.chargeReminderHour} format={formatHour} onChange={set('chargeReminderHour')} />
+          )}
+        </Section>
+
+        <Section title="Reliability">
+          {isAndroid && (
+            <ToggleRow
+              title="Background alarm"
+              subtitle="Rings on time with the app closed. Shows a small ongoing notification."
+              value={settings.exactBackground}
+              onChange={set('exactBackground')}
+            />
+          )}
+          {hasNativeAlarm && (
+            <ButtonRow
+              title={unrestricted ? 'Battery access: OK' : 'Battery access: limited'}
+              subtitle={
+                unrestricted
+                  ? 'Android won’t pause your alarms'
+                  : 'Android may pause your alarms. Find Charged in the list and choose "Don’t optimize".'
+              }
+              label={unrestricted ? 'View' : 'Fix'}
+              onPress={openBatterySettings}
+            />
+          )}
+          <ToggleRow title="Keep screen on" subtitle="Stay awake while plugged in" value={settings.keepAwake} onChange={set('keepAwake')} />
+        </Section>
+
+        <Section title="Flavor">
+          <FlavorPicker value={settings.scene} onChange={set('scene')} />
+          <ToggleRow title="Fahrenheit" subtitle="Show temperatures in °F" value={settings.fahrenheit} onChange={set('fahrenheit')} />
+        </Section>
+
+        <Section title="About">
+          <ButtonRow title="Restore purchase" subtitle="Already paid? Bring your plan back" label="Restore" onPress={onRestore} />
+          <ButtonRow
+            title="Support"
+            subtitle={SUPPORT_EMAIL}
+            label="Email"
+            onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=Charged%20support`).catch(() => {})}
+          />
+          <ButtonRow title="Privacy policy" label="Open" onPress={() => Linking.openURL(PRIVACY_URL)} />
+          <ButtonRow title="Terms of use" label="Open" onPress={() => Linking.openURL(TERMS_URL)} />
+        </Section>
+
+        {debug && (
+          <Section title="Developer">
+            <ButtonRow title="End trial now" subtitle="Development builds only" label="End" onPress={() => debug.setTrial(false)} />
+            <ButtonRow title="Restart trial" label="Start" onPress={() => debug.setTrial(true)} />
+            <ButtonRow title="Pretend to pay" label="Unlock" onPress={() => debug.setPro(true)} />
+          </Section>
+        )}
+
+        <Text style={styles.footnote}>{`Charged ${Constants.expoConfig?.version ?? ''}`}</Text>
+      </ScrollView>
+    </JellySheet>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(6, 1, 4, 0.8)' },
-  window: {
-    maxHeight: '88%',
-    backgroundColor: colors.panel,
-    borderWidth: 3,
-    borderBottomWidth: 0,
-    borderColor: colors.orange,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-    overflow: 'hidden',
-  },
-  titleBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.orange,
-    paddingLeft: spacing.lg,
-    paddingRight: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 3,
-    borderBottomColor: colors.ink,
-  },
-  titleText: { ...type.pixelMd, color: colors.ink },
-  titleStripes: { flex: 1, height: 18, justifyContent: 'space-between', marginHorizontal: spacing.md },
-  titleStripe: { height: 2, backgroundColor: colors.ink },
-  scroll: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.lg },
-  section: { marginTop: spacing.lg },
-  sectionLabel: { ...type.pixelSm, color: colors.amber, marginBottom: spacing.sm },
-  inset: {
-    backgroundColor: colors.panelDeep,
-    borderWidth: 2,
-    borderColor: colors.panelLine,
-    borderRadius: 6,
-    paddingHorizontal: spacing.md,
-  },
-  targets: { flexDirection: 'row', gap: spacing.md, paddingTop: spacing.md },
-  target: { flex: 1 },
-  targetHint: { ...type.termSm, color: colors.amber, textAlign: 'center', paddingVertical: spacing.md },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 2,
-    borderBottomColor: colors.panelLine,
-  },
-  rowLast: { borderBottomWidth: 0 },
-  rowText: { flex: 1 },
-  rowTitle: { ...type.termMd, color: colors.cream },
-  rowSubtitle: { ...type.termSm, color: colors.muted, marginTop: 2 },
-  privacyRow: { gap: spacing.md, paddingVertical: spacing.md },
-  nativeAd: { marginTop: spacing.xl },
-  footnote: { ...type.termSm, color: colors.muted, marginTop: spacing.xl },
+  scroll: { paddingHorizontal: spacing.lg, paddingBottom: SHEET_BOTTOM },
+
+  plan: { ...glassSurface, borderRadius: radius.lg, padding: spacing.lg, marginTop: spacing.sm },
+  planRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  planText: { flex: 1 },
+  planTitle: { ...type.heading, color: colors.text },
+  planDetail: { ...type.small, color: colors.textDim },
+
+  target: { paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm },
+  hint: { ...type.small, color: colors.textDim, textAlign: 'center' },
+
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: spacing.lg },
+  toneWrap: { flexGrow: 1, flexBasis: '30%' },
+  tone: { minHeight: 46, alignItems: 'center', justifyContent: 'center' },
+  toneLabel: { ...type.body, color: colors.textDim },
+
+  flavorWrap: { flex: 1 },
+  flavor: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.xs, borderRadius: radius.md },
+  flavorOn: { backgroundColor: 'rgba(255, 255, 255, 0.24)' },
+  flavorLabel: { ...type.label, color: colors.textMuted },
+  drop: { width: 46, height: 46, borderRadius: 23 },
+  dropShine: { position: 'absolute', top: 6, left: 11, width: 20, height: 10, borderRadius: 10, backgroundColor: 'rgba(255, 255, 255, 0.6)' },
+
+  footnote: { ...type.small, color: colors.textMuted, textAlign: 'center', marginTop: spacing.xl },
 });

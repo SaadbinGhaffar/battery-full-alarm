@@ -10,10 +10,13 @@ import android.os.Build
 import android.util.Log
 
 /**
- * The notification shown while the alarm rings, clock-app style: a STOP ALARM
+ * The notification shown while the alarm rings, clock-app style: a Stop alarm
  * button and swipe-away both stop the alarm through [StopAlarmReceiver]; tapping
  * the body opens the app. The channel is silent because [AlarmPlayer] does the
  * ringing itself.
+ *
+ * The anti-theft siren is the exception (`stoppable = false`): its notification
+ * has no STOP button and can't be swiped away, because only the PIN stops it.
  */
 internal object AlarmNotification {
   const val ACTION_STOP = "expo.modules.chargedalarm.ACTION_STOP"
@@ -22,7 +25,7 @@ internal object AlarmNotification {
   private const val TAG = "ChargedAlarm"
   private const val ACCENT = 0xFFFF5A00.toInt()
 
-  fun show(context: Context, title: String, body: String) {
+  fun show(context: Context, title: String, body: String, stoppable: Boolean) {
     val nm = context.getSystemService(NotificationManager::class.java) ?: return
     ensureChannel(nm)
 
@@ -48,11 +51,14 @@ internal object AlarmNotification {
       .setCategory(Notification.CATEGORY_ALARM)
       .setVisibility(Notification.VISIBILITY_PUBLIC)
       .setShowWhen(true)
-      .setAutoCancel(true)
-      .setDeleteIntent(stopIntent)
-      .addAction(
-        Notification.Action.Builder(null, "STOP ALARM", stopIntent).build()
-      )
+      .setAutoCancel(stoppable)
+      .setOngoing(!stoppable)
+
+    if (stoppable) {
+      builder
+        .setDeleteIntent(stopIntent)
+        .addAction(Notification.Action.Builder(null, "Stop alarm", stopIntent).build())
+    }
 
     openAppIntent(context)?.let { builder.setContentIntent(it) }
 

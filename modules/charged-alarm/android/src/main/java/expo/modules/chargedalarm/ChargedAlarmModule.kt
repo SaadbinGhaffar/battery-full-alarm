@@ -1,13 +1,16 @@
 package expo.modules.chargedalarm
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.provider.Settings
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
- * JS bridge for [AlarmPlayer]: a real alarm that rings on the ALARM stream,
+ * JS bridge for [AlarmPlayer] (a real alarm that rings on the ALARM stream,
  * keeps going in the background, and shows a notification whose STOP button
- * works natively (no JS needed).
+ * works natively) and for [BatteryInfo] (temperature, voltage, power, health).
  */
 class ChargedAlarmModule : Module() {
   private val context
@@ -27,8 +30,8 @@ class ChargedAlarmModule : Module() {
       AlarmPlayer.onStopped = null
     }
 
-    Function("start") { sound: Boolean, vibrate: Boolean, notify: Boolean, title: String, body: String ->
-      AlarmPlayer.start(context, sound, vibrate, notify, title, body)
+    Function("start") { options: AlarmOptions ->
+      AlarmPlayer.start(context, options)
     }
 
     Function("stop") {
@@ -37,6 +40,43 @@ class ChargedAlarmModule : Module() {
 
     Function("isRinging") {
       AlarmPlayer.isRinging
+    }
+
+    // What is ringing, so a restarted JS runtime still asks for the PIN.
+    Function("ringingKind") {
+      AlarmPlayer.ringingKind
+    }
+
+    Function("preview") { tone: String, volume: Double ->
+      AlarmPlayer.preview(context, tone, volume)
+    }
+
+    Function("stopPreview") {
+      AlarmPlayer.stopPreview()
+    }
+
+    Function("getBatteryInfo") {
+      BatteryInfo.read(context)
+    }
+
+    Function("isUnrestricted") {
+      BatteryInfo.isUnrestricted(context)
+    }
+
+    // Opens the system list where the user can exempt the app themselves.
+    Function("openBatterySettings") {
+      val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      try {
+        context.startActivity(intent)
+        true
+      } catch (e: ActivityNotFoundException) {
+        false
+      }
+    }
+
+    Function("getDeviceKey") {
+      BatteryInfo.deviceKey(context)
     }
   }
 }

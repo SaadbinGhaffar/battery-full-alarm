@@ -18,6 +18,7 @@ import { FG_POLL_MS, FG_SERVICE_TYPES } from '../constants';
 import { handleBatteryReading, isPlugged, isTargetReached } from './chargeAlert';
 import { setupNotificationChannel } from './notifications';
 import { loadSettings } from './settingsStore';
+import { hasAccess, loadAccess } from '../premium/accessState';
 
 // Lazy, guarded require: the native module is absent in Expo Go / on web, and we
 // never want importing this file to crash those environments.
@@ -44,7 +45,10 @@ function serviceRunning() {
 }
 
 /** Keep the persistent service notification informative and live. */
-function describe(percent, state, threshold) {
+function describe(percent, state, { threshold, enabled, fullAlarmEnabled }) {
+  if (!enabled || !fullAlarmEnabled) {
+    return { taskTitle: 'Charged is watching your battery', taskDesc: `Battery ${percent}%` };
+  }
   if (!isPlugged(state)) {
     return { taskTitle: 'Charge alarm armed', taskDesc: `Battery ${percent}% • plug in to monitor` };
   }
@@ -57,12 +61,13 @@ function describe(percent, state, threshold) {
 // The long-running task. Exits (resolves) when monitoring is turned off or the
 // service is stopped, which lets the OS release the service.
 const monitorTask = async () => {
+  await loadAccess();
   let settings = await loadSettings();
   let lastDesc = '';
 
   const check = async (level, state) => {
     const percent = Math.round(level * 100);
-    const desc = describe(percent, state, settings.threshold);
+    const desc = describe(percent, state, settings);
     if (desc.taskTitle + desc.taskDesc !== lastDesc) {
       lastDesc = desc.taskTitle + desc.taskDesc;
       BackgroundService.updateNotification(desc).catch(() => {});
@@ -89,7 +94,11 @@ const monitorTask = async () => {
     while (serviceRunning()) {
       try {
         settings = await loadSettings();
-        if (!settings.enabled || !settings.exactBackground) break;
+        await loadAccess();
+        if (!hasAccess()) break; // trial over or plan expired
+        // Keep running while monitoring is on, or while anti-theft is armed.
+        const wantCharge = settings.enabled && settings.exactBackground;
+        if (!wantCharge && !settings.antiTheftEnabled) break;
         const [level, state] = await Promise.all([
           Battery.getBatteryLevelAsync(),
           Battery.getBatteryStateAsync(),

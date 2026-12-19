@@ -1,6 +1,6 @@
 /**
  * Thin wrapper around expo-notifications: permissions, the Android channel,
- * the "STOP ALARM" action, and a helper to post the "battery full" notification.
+ * the "Stop alarm" action, and a helper to post alarm notifications.
  *
  * Sound: on Android real builds the native alarm (services/alarm.js) does the
  * ringing, so the notification uses a *silent* channel instead of playing a
@@ -22,7 +22,7 @@ import {
   ALARM_SOUND_FILE,
   VIBRATION_PATTERN,
 } from '../constants';
-import { hasNativeAlarm } from './alarm';
+import { hasNativeAlarm } from './nativeAlarm';
 
 export const ALARM_CATEGORY_ID = 'charge-alarm';
 export const STOP_ALARM_ACTION = 'stop-alarm';
@@ -64,13 +64,13 @@ export async function ensureNotificationPermission() {
   }
 }
 
-/** Register the "STOP ALARM" button shown on the charge notification. */
+/** Register the "Stop alarm" button shown on the charge notification. */
 async function setupAlarmCategory() {
   try {
     await Notifications.setNotificationCategoryAsync(ALARM_CATEGORY_ID, [
       {
         identifier: STOP_ALARM_ACTION,
-        buttonTitle: 'STOP ALARM',
+        buttonTitle: 'Stop alarm',
         options: { opensAppToForeground: false },
       },
     ]);
@@ -147,15 +147,10 @@ export function chargeMessage({ percent = 100, threshold = 100 } = {}) {
 }
 
 /**
- * Post the "charged" notification immediately. Never throws.
+ * Post an alarm notification immediately. Never throws.
  * `sound` toggles the alarm tone attached to the notification (non-native path).
  */
-export async function presentFullChargeNotification({
-  percent = 100,
-  threshold = 100,
-  sound = true,
-} = {}) {
-  const { title, body } = chargeMessage({ percent, threshold });
+export async function presentAlertNotification({ title, body, sound = true }) {
   const content = {
     title,
     body,
@@ -180,8 +175,8 @@ export async function presentFullChargeNotification({
   }
 }
 
-/** Remove the "charged" notification (alarm stopped or charger unplugged). */
-export async function dismissChargeNotification() {
+/** Remove the alarm notification (alarm stopped or resolved). */
+export async function dismissAlertNotification() {
   try {
     await Notifications.dismissNotificationAsync(CHARGE_NOTIFICATION_ID);
   } catch {

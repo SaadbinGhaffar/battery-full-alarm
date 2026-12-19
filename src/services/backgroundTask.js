@@ -14,6 +14,7 @@ import * as Battery from 'expo-battery';
 import { BACKGROUND_TASK_NAME } from '../constants';
 import { handleBatteryReading } from './chargeAlert';
 import { loadSettings } from './settingsStore';
+import { loadAccess } from '../premium/accessState';
 
 // Task must be defined at module scope so the OS can find it after a cold start.
 TaskManager.defineTask(BACKGROUND_TASK_NAME, async () => {
@@ -22,6 +23,7 @@ TaskManager.defineTask(BACKGROUND_TASK_NAME, async () => {
       loadSettings(),
       Battery.getBatteryLevelAsync(),
       Battery.getBatteryStateAsync(),
+      loadAccess(), // handleBatteryReading checks the plan / free trial
     ]);
     await handleBatteryReading({ percent: Math.round(level * 100), state, settings });
     return BackgroundTask.BackgroundTaskResult.Success;

@@ -2,12 +2,12 @@
   "expo": {
     "name": "Charged",
     "slug": "Battery_Charger_Notification",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "charged",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0E0410",
+    "backgroundColor": "#150730",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.fathomstack.charged",
@@ -25,7 +25,7 @@
     "android": {
       "package": "com.fathomstack.charged",
       "adaptiveIcon": {
-        "backgroundColor": "#FF7A1A",
+        "backgroundColor": "#3A1465",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -43,7 +43,8 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE"
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "com.google.android.gms.permission.AD_ID"
       ],
       "versionCode": 10
     },
@@ -67,7 +68,7 @@
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#0E0410",
+          "backgroundColor": "#150730",
           "imageWidth": 220
         }
       ],
@@ -82,23 +83,15 @@
       "expo-asset",
       "./plugins/withBatteryForegroundService",
       "./plugins/withOptionalHardwareFeatures",
+      "./plugins/withPurchaseSafeLaunchMode",
       "expo-font",
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-2685624187820858~3600318632",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
-          "delayAppMeasurementInit": true,
-          "userTrackingUsageDescription": "This identifier helps show you ads that are more relevant to you."
-        }
-      ],
       [
         "expo-build-properties",
         {
           "android": {
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "extraProguardRules": "# WorkManager (used by expo-background-task and the Google Mobile Ads SDK) builds its Room database by reflection.\n# Without this, R8 removes WorkDatabase_Impl's constructor and the app crashes on start (seen 2026-11-07).\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
+            "extraProguardRules": "# WorkManager (used by expo-background-task) builds its Room database by reflection.\n# Without this, R8 removes WorkDatabase_Impl's constructor and the app crashes on start (seen 2026-11-07).\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
           }
         }
       ]

@@ -46,3 +46,6 @@ yarn-error.*
 # Signing credentials (downloaded from EAS) -- never commit
 credentials.json
 /credentials
+
+# Gradle output of local native modules
+/modules/*/android/build
