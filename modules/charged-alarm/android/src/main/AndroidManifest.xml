@@ -4,5 +4,17 @@
     <receiver
       android:name="expo.modules.chargedalarm.StopAlarmReceiver"
       android:exported="false" />
+
+    <!-- The charging display over the lock screen. Its own task, so unlocking never lands in it. -->
+    <activity
+      android:name="expo.modules.chargedalarm.ChargingDisplayActivity"
+      android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:launchMode="singleTask"
+      android:screenOrientation="portrait"
+      android:showWhenLocked="true"
+      android:taskAffinity="com.fathomstack.charged.display"
+      android:turnScreenOn="true" />
   </application>
 </manifest>

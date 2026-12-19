@@ -39,5 +39,19 @@ export const openBatterySettings = () => call('openBatterySettings', false);
 export const previewTone = (tone, volume) => call('preview', undefined, tone, volume);
 export const stopTonePreview = () => call('stopPreview', undefined);
 
+/** The phone's clock setting. */
+export const is24Hour = () => call('is24Hour', false);
+
+// ---- Charging display over the lock screen (see LockDisplay.kt) ----------------
+
+export const configureLockDisplay = ({ enabled, minutes = 0, dim = true }) =>
+  call('setLockDisplay', undefined, enabled, minutes, dim);
+/** Has the user granted "Display over other apps"? */
+export const canShowLockDisplay = () => call('canShowLockDisplay', false);
+export const openOverlaySettings = () => call('openOverlaySettings', false);
+export const isLockDisplayShowing = () => call('isLockDisplayShowing', false);
+export const dismissLockDisplay = () => call('dismissLockDisplay', undefined);
+export const unlockFromDisplay = () => call('unlockFromDisplay', undefined);
+
 /** Anonymous per-device key that survives a reinstall (null off Android). */
 export const getDeviceKey = () => call('getDeviceKey', null);

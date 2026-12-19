@@ -3,16 +3,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { Fredoka_400Regular } from '@expo-google-fonts/fredoka/400Regular';
-import { Fredoka_500Medium } from '@expo-google-fonts/fredoka/500Medium';
-import { Fredoka_600SemiBold } from '@expo-google-fonts/fredoka/600SemiBold';
-import { Fredoka_700Bold } from '@expo-google-fonts/fredoka/700Bold';
 
 import { SettingsProvider, useSettings } from './src/hooks/useSettings';
 import { AlarmProvider, useAlarm } from './src/providers/AlarmProvider';
 import { PremiumProvider, usePremium } from './src/premium/PremiumProvider';
 import { stopForegroundMonitor } from './src/services/foregroundService';
+import { configureLockDisplay } from './src/services/nativeAlarm';
 import { cancelChargeReminder } from './src/services/reminder';
+import { fontFiles } from './src/theme/fontFiles';
 import HomeScreen from './src/screens/HomeScreen';
 import Onboarding from './src/components/Onboarding';
 import Paywall from './src/components/Paywall';
@@ -37,6 +35,7 @@ function Root() {
     if (!locked) return;
     stopForegroundMonitor();
     cancelChargeReminder();
+    configureLockDisplay({ enabled: false });
   }, [locked]);
 
   if (!loaded) return null;
@@ -47,12 +46,7 @@ function Root() {
 }
 
 export default function App() {
-  const [fontsLoaded, fontError] = useFonts({
-    Fredoka_400Regular,
-    Fredoka_500Medium,
-    Fredoka_600SemiBold,
-    Fredoka_700Bold,
-  });
+  const [fontsLoaded, fontError] = useFonts(fontFiles);
   if (!fontsLoaded && !fontError) return null;
 
   return (

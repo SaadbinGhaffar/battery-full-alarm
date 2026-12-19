@@ -128,6 +128,8 @@ Default prices (set the real ones in Play Console): **$2.99/month · $9.99/year 
 | **Alarm** | `src/services/alarm.js`. On Android it drives the local native module `modules/charged-alarm` (MediaPlayer on the **ALARM** stream with a wake lock, alarm‑usage vibration, 10‑min safety stop). Elsewhere it falls back to `expo-audio` + `Vibration`. `AlarmProvider` mirrors its state for the UI. |
 | **Notifications** | `src/services/notifications.js`: channel setup, a **Stop alarm** action button, and the alert. On Android the alert channel is silent because the native alarm does the ringing. |
 | **Background (fallback)** | `src/services/backgroundTask.js` registers an `expo-background-task` that checks the battery when the OS wakes the app (~15 min). Used on iOS and when the background alarm is off. |
+| **Charging displays** | `src/displays/` holds six full-screen designs (`designs.js`), their GPU scenes (`shaders.js`), the gallery to pick one, and the lock-screen version. |
+| **Lock-screen display (Android)** | `LockDisplay.kt` + `ChargingDisplayActivity.kt` open the chosen design over the lock screen while charging. Needs "Display over other apps", granted by the user, and the foreground service to keep the process alive. Closed with the power button, it stays away until the next unlock or plug-in. |
 | **Background alarm (Android)** | `src/services/foregroundService.js` + `plugins/withBatteryForegroundService.js` run a `react-native-background-actions` foreground service that listens for battery broadcasts (plus a 15s poll) so the alarm rings the instant the target is hit, even with the app closed. On by default. |
 | **Settings** | `src/hooks/useSettings.js` persists preferences in AsyncStorage via React context. |
 | **UI** | Jelly parts in `src/components/jelly/` (`JellyTank`, `JellyScene`, `Jelly`, `controls`, `JellySheet`, `motion`) composed by the screens, themed from `src/theme/index.js`. |
@@ -252,8 +254,8 @@ Battery_Charger_Notification/
     │   ├── Paywall.js              # Plan picker (full screen or modal)
     │   ├── InsightsModal.js        # Live / charts / log
     │   ├── SettingsModal.js        # Settings sheet
-    │   ├── ChargingScreen.js       # Full-screen charging display
     │   └── AlarmOverlay.js         # Alarm takeover
+    ├── displays/                  # Charging displays: designs, shaders, gallery, lock screen
     └── screens/HomeScreen.js       # Main UI
 ```
 

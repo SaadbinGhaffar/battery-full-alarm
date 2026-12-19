@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Platform, ScrollView, StyleSheet, Text, Vibration, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Battery from 'expo-battery';
@@ -8,6 +8,7 @@ import { colors, jellies, radius, spacing, states, type } from '../theme';
 import { HEALTH_TIPS, THRESHOLD_OPTIONS, WARM_C } from '../constants';
 import { useSettings } from '../hooks/useSettings';
 import { useFlavor } from '../hooks/useFlavor';
+import { useAppInFront } from '../hooks/useAppInFront';
 import { useBatteryInfo } from '../hooks/useBatteryInfo';
 import { useBatteryMonitor } from '../hooks/useBatteryMonitor';
 import { describeEstimate, useChargeEstimate } from '../hooks/useChargeEstimate';
@@ -15,7 +16,7 @@ import { useAlarm } from '../providers/AlarmProvider';
 import { usePremium } from '../premium/PremiumProvider';
 import { ensureNotificationPermission, setupNotificationChannel } from '../services/notifications';
 import { registerBackgroundTask } from '../services/backgroundTask';
-import { startForegroundMonitor, stopForegroundMonitor } from '../services/foregroundService';
+import { startForegroundMonitor, stopForegroundMonitor, wantsMonitor } from '../services/foregroundService';
 import {
   dismissAlarm,
   handleBatteryReading,
@@ -24,9 +25,10 @@ import {
   soundOptions,
 } from '../services/chargeAlert';
 import { hasPin } from '../services/antiTheft';
-import { hasNativeAlarm } from '../services/nativeAlarm';
+import { configureLockDisplay, hasNativeAlarm } from '../services/nativeAlarm';
 import { scheduleChargeReminder, cancelChargeReminder } from '../services/reminder';
 import { maybeAskForReview } from '../services/reviewPrompt';
+import { describeBattery } from '../utils/battery';
 import { formatCountdown, formatTemp } from '../utils/format';
 
 import Icon from '../components/jelly/Icon';
@@ -40,10 +42,9 @@ import AlarmOverlay from '../components/AlarmOverlay';
 import InsightsModal from '../components/InsightsModal';
 import { PaywallModal } from '../components/Paywall';
 import PinModal from '../components/PinModal';
-import ChargingScreen from '../components/ChargingScreen';
+import DisplayGallery from '../displays/DisplayGallery';
 
 const KEEP_AWAKE_TAG = 'charged-screen';
-const LOW_BATTERY = 20;
 const REVIEW_DELAY_MS = 2500;
 const TIP_MS = 7000;
 const PIN_CLOSED = { open: false, mode: 'enter', purpose: null };
@@ -168,7 +169,8 @@ export default function HomeScreen() {
     },
     [settings, track]
   );
-  const { percent, batteryState, pluggedIn, charging, full, notCharging, lowPowerMode, refresh } = useBatteryMonitor({ onReading });
+  const battery = useBatteryMonitor({ onReading });
+  const { percent, pluggedIn, charging, notCharging, known, lowPowerMode, refresh } = battery;
 
   const onInfo = useCallback(
     (next) => handleTemperature({ percent, temperature: next.temperature, settings }),
@@ -196,12 +198,17 @@ export default function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const wantMonitor = (enabled && settings.exactBackground) || settings.antiTheftEnabled;
+  const wantMonitor = wantsMonitor(settings);
   useEffect(() => {
     if (Platform.OS !== 'android') return;
     if (wantMonitor) startForegroundMonitor();
     else stopForegroundMonitor();
   }, [wantMonitor]);
+
+  const { lockDisplay, lockDisplayMinutes, lockDisplayDim } = settings;
+  useEffect(() => {
+    configureLockDisplay({ enabled: lockDisplay, minutes: lockDisplayMinutes, dim: lockDisplayDim });
+  }, [lockDisplay, lockDisplayMinutes, lockDisplayDim]);
 
   useEffect(() => {
     if (settings.chargeReminderEnabled) scheduleChargeReminder(settings.chargeReminderHour);
@@ -217,7 +224,6 @@ export default function HomeScreen() {
   }, [settings.keepAwake, pluggedIn, sheet]);
 
   // Short buzz when the charger is connected / disconnected.
-  const known = batteryState !== Battery.BatteryState.UNKNOWN;
   const prevPluggedRef = useRef(null);
   useEffect(() => {
     if (!known) return;
@@ -239,7 +245,10 @@ export default function HomeScreen() {
   // Changing the PIN asks for the current one first.
   const onChangePin = useCallback(() => setPin({ open: true, mode: 'enter', purpose: 'verify' }), []);
 
-  const sirenActive = isAlarming && alarmKind === 'theft';
+  // Alarm windows wait until the app itself is in front (the lock-screen display
+  // has its own stop button).
+  const inFront = useAppInFront();
+  const sirenActive = isAlarming && alarmKind === 'theft' && inFront;
   const pinView = sirenActive ? { open: true, mode: 'enter', purpose: 'siren' } : pin;
 
   const onPinSuccess = () => {
@@ -255,7 +264,7 @@ export default function HomeScreen() {
   };
 
   // ---- Rating prompt, only while nothing else is on screen ---------------------
-  const busy = isAlarming || !!sheet || paywallOpen || pin.open;
+  const busy = !inFront || isAlarming || !!sheet || paywallOpen || pin.open;
   useEffect(() => {
     if (busy) return undefined;
     let timer;
@@ -285,18 +294,7 @@ export default function HomeScreen() {
     });
 
   // ---- Display ---------------------------------------------------------------
-  const targetReached = percent != null && pluggedIn && (full || percent >= threshold);
-  const low = !pluggedIn && percent != null && percent <= LOW_BATTERY;
-  const tankJelly = targetReached ? states.good : low ? states.bad : flavor.jelly;
-
-  const status = useMemo(() => {
-    if (targetReached) return 'Target reached. Unplug me!';
-    if (charging) return 'Charging';
-    if (notCharging) return 'Plugged in, charging paused';
-    if (low) return 'Running low';
-    if (known) return 'On battery';
-    return 'Checking…';
-  }, [targetReached, charging, notCharging, known, low]);
+  const { targetReached, jelly: tankJelly, status } = describeBattery(battery, threshold, flavor.jelly);
 
   const estimate = charging && !targetReached
     ? describeEstimate({ measured, systemMinutes: info?.minutesToFull, threshold })
@@ -439,13 +437,10 @@ export default function HomeScreen() {
         onChangePin={onChangePin}
       />
       <InsightsModal visible={sheet === 'insights'} info={info} onClose={closeSheet} />
-      <ChargingScreen
+      <DisplayGallery
         visible={sheet === 'display'}
-        percent={percent}
-        jelly={tankJelly}
-        charging={charging}
-        statusText={status}
-        estimate={estimate}
+        battery={{ percent, charging, jelly: tankJelly, status, estimate }}
+        inFront={inFront}
         onClose={closeSheet}
       />
       <PaywallModal visible={paywallOpen} onClose={() => setPaywallOpen(false)} />
@@ -461,7 +456,7 @@ export default function HomeScreen() {
       />
 
       <AlarmOverlay
-        visible={isAlarming && !sirenActive}
+        visible={isAlarming && alarmKind !== 'theft' && inFront}
         percent={alarmPercent ?? percent ?? 100}
         temperature={temperature == null ? null : formatTemp(temperature, fahrenheit, 0)}
         threshold={threshold}

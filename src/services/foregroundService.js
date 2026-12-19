@@ -16,6 +16,7 @@ import * as Battery from 'expo-battery';
 
 import { FG_POLL_MS, FG_SERVICE_TYPES } from '../constants';
 import { handleBatteryReading, isPlugged, isTargetReached } from './chargeAlert';
+import { configureLockDisplay } from './nativeAlarm';
 import { setupNotificationChannel } from './notifications';
 import { loadSettings } from './settingsStore';
 import { hasAccess, loadAccess } from '../premium/accessState';
@@ -58,6 +59,14 @@ function describe(percent, state, { threshold, enabled, fullAlarmEnabled }) {
   return { taskTitle: 'Charged is watching your battery', taskDesc: `Battery ${percent}% • alarm at ${threshold}%` };
 }
 
+/**
+ * Should the monitor run? For background alarms, for anti-theft, and for the
+ * lock-screen display, which can only open while the app's process is alive.
+ */
+export function wantsMonitor(settings) {
+  return (settings.enabled && settings.exactBackground) || settings.antiTheftEnabled || settings.lockDisplay;
+}
+
 // The long-running task. Exits (resolves) when monitoring is turned off or the
 // service is stopped, which lets the OS release the service.
 const monitorTask = async () => {
@@ -95,10 +104,11 @@ const monitorTask = async () => {
       try {
         settings = await loadSettings();
         await loadAccess();
-        if (!hasAccess()) break; // trial over or plan expired
-        // Keep running while monitoring is on, or while anti-theft is armed.
-        const wantCharge = settings.enabled && settings.exactBackground;
-        if (!wantCharge && !settings.antiTheftEnabled) break;
+        if (!hasAccess()) {
+          configureLockDisplay({ enabled: false });
+          break; // trial over or plan expired
+        }
+        if (!wantsMonitor(settings)) break;
         const [level, state] = await Promise.all([
           Battery.getBatteryLevelAsync(),
           Battery.getBatteryStateAsync(),

@@ -61,8 +61,8 @@ export function getRevenueCatKey(platformOS) {
 export const PLAN_FEATURES = [
   { icon: 'bell', jelly: 'mango', text: 'Full, low and overheat alarms' },
   { icon: 'shield', jelly: 'grape', text: 'Anti-theft siren with PIN' },
-  { icon: 'chart', jelly: 'blueberry', text: 'Live temperature, power and health' },
-  { icon: 'clock', jelly: 'berry', text: 'Charge history, habit score, export' },
+  { icon: 'expand', jelly: 'berry', text: '6 live displays, even on the lock screen' },
+  { icon: 'chart', jelly: 'blueberry', text: 'Live stats, battery health and history' },
   { icon: 'note', jelly: 'lime', text: '6 alarm tones, volume and fade-in' },
   { icon: 'heart', jelly: 'mango', text: 'No ads, no tracking, no account' },
 ];

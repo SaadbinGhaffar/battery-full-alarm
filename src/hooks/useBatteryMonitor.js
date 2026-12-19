@@ -112,7 +112,7 @@ export function useBatteryMonitor({ onReading }) {
     batteryState,
     pluggedIn: isPlugged(batteryState),
     charging: batteryState === Battery.BatteryState.CHARGING,
-    full: batteryState === Battery.BatteryState.FULL,
+    known: batteryState !== Battery.BatteryState.UNKNOWN,
     notCharging: batteryState === Battery.BatteryState.NOT_CHARGING,
     lowPowerMode,
     /** Re-read the battery now (e.g. after settings change). */

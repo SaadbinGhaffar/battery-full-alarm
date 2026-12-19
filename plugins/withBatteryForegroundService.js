@@ -14,7 +14,8 @@ const { withAndroidManifest, AndroidConfig } = require('expo/config-plugins');
 
 const SERVICE_NAME = 'com.asterinet.react.bgactions.RNBackgroundActionsTask';
 const FGS_TYPE = 'specialUse';
-const SUBTYPE_VALUE = 'Alerts the user the moment their phone reaches its charge target while plugged in.';
+const SUBTYPE_VALUE =
+  'Alerts the user the moment their phone reaches its charge target while plugged in, and shows the charging display they turned on.';
 
 const PERMISSIONS = [
   'android.permission.FOREGROUND_SERVICE',

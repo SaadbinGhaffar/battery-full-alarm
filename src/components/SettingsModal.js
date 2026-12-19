@@ -3,8 +3,9 @@ import { Alert, AppState, Linking, Platform, ScrollView, StyleSheet, Text, View 
 import Constants from 'expo-constants';
 
 import { colors, flavors, glassSurface, jellies, jellySurface, radius, spacing, type } from '../theme';
-import { ALARM_VOLUME, CUSTOM_THRESHOLD, HEAT_ALARM, HOURS, LOW_ALARM, THRESHOLD_OPTIONS, TONES } from '../constants';
+import { ALARM_VOLUME, CUSTOM_THRESHOLD, HEAT_ALARM, HOURS, LOCK_DISPLAY_MINUTES, LOW_ALARM, THRESHOLD_OPTIONS, TONES } from '../constants';
 import { useFlavor } from '../hooks/useFlavor';
+import { useLockDisplay } from '../hooks/useLockDisplay';
 import { useSettings } from '../hooks/useSettings';
 import { MANAGE_SUBSCRIPTION_URL, PRIVACY_URL, TERMS_URL } from '../premium/premiumConfig';
 import { usePremium } from '../premium/PremiumProvider';
@@ -143,6 +144,7 @@ export default function SettingsModal({ visible, onClose, pinSet, onOpenPaywall,
   const { settings, update } = useSettings();
   const { restore, debug } = usePremium();
   const unrestricted = useUnrestricted(visible);
+  const lock = useLockDisplay();
   const set = (key) => (value) => update({ [key]: value });
   const percent = (v) => `${v}%`;
   const isAndroid = Platform.OS === 'android';
@@ -284,6 +286,33 @@ export default function SettingsModal({ visible, onClose, pinSet, onOpenPaywall,
           )}
           <ToggleRow title="Keep screen on" subtitle="Stay awake while plugged in" value={settings.keepAwake} onChange={set('keepAwake')} />
         </Section>
+
+        {lock.available && (
+          <Section title="Lock screen display">
+            <ToggleRow
+              title="Show while charging"
+              subtitle="Your charging display opens over the lock screen. Choose a design under Display."
+              value={lock.on}
+              onChange={lock.toggle}
+            />
+            {lock.on && (
+              <View style={styles.target}>
+                <JellySegments
+                  accessibilityLabel="How long the lock screen display stays on"
+                  options={LOCK_DISPLAY_MINUTES}
+                  value={settings.lockDisplayMinutes}
+                  onChange={set('lockDisplayMinutes')}
+                />
+                <Text style={styles.hint}>
+                  {settings.lockDisplayMinutes ? 'Then the screen turns off as usual' : 'Stays on until you unplug. Uses a little power.'}
+                </Text>
+              </View>
+            )}
+            {lock.on && (
+              <ToggleRow title="Dim the screen" subtitle="After 15 seconds. Touch it to brighten." value={settings.lockDisplayDim} onChange={set('lockDisplayDim')} />
+            )}
+          </Section>
+        )}
 
         <Section title="Flavor">
           <FlavorPicker value={settings.scene} onChange={set('scene')} />

@@ -68,6 +68,13 @@ export const HEALTH_TIPS = [
   'Let the battery breathe — avoid draining to 0% often.',
 ];
 
+/** How long the lock-screen display stays on, minutes (0 = until unplugged). */
+export const LOCK_DISPLAY_MINUTES = [
+  { key: 5, label: '5 min' },
+  { key: 30, label: '30 min' },
+  { key: 0, label: 'Always' },
+];
+
 /** Default user settings, merged with whatever is persisted. */
 export const DEFAULT_SETTINGS = {
   enabled: true, // master switch for all battery alarms
@@ -102,6 +109,11 @@ export const DEFAULT_SETTINGS = {
 
   fahrenheit: false, // temperature unit shown in the app
   designCapacity: null, // factory battery capacity in mAh, for the health estimate
+  display: 'jelly', // charging display design, see displays/designs.js
+  lockDisplay: false, // Android: show it over the lock screen while charging
+  lockDisplayMinutes: 0, // close it again after this long, 0 = stay until unplugged
+  lockDisplayDim: true, // lower the brightness after a few seconds
+
   scene: 'sunset', // color flavor, see `flavors` in theme/index.js
   onboarded: false, // has seen the intro
 
