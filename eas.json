@@ -22,7 +22,7 @@
       "autoIncrement": true,
       "credentialsSource": "local",
       "android": {
-        "buildType": "app-bundle"
+        "gradleCommand": ":app:bundleRelease --max-workers=2"
       }
     }
   },

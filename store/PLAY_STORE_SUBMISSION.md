@@ -8,7 +8,7 @@ this repo.
 
 ## Release log
 
-### Version 1.1.0 (2026-12-19, versionCode 13; 12 was cancelled): paid app, no ads
+### Version 1.1.0 (2026-12-19, versionCode 14; 12 was cancelled, 13 failed): paid app, no ads
 Charged is now **free to install, with a 3-day trial and then a paid plan**. Before releasing:
 1. Follow README → *Paid access → Store setup* (Play products, service-account JSON). RevenueCat and
    the key are done. **The app now locks after the trial, so the products must be active first.**
@@ -24,6 +24,9 @@ Charged is now **free to install, with a 3-day trial and then a paid plan**. Bef
    all 11 languages.
 5. Leave `docs/app-ads.txt` and the AdMob units alone until hardly anyone is on 1.0.x: those versions
    still show ads.
+
+Build note: `eas.json` runs Gradle with `--max-workers=2`. Build 13 ran out of memory when R8 and the
+C++ compile ran at the same time.
 
 ### Next release (2026-11-20, versionCode 11)
 - **R8 on** (Play flagged "DEX code optimization — Obfuscation 0%"):
