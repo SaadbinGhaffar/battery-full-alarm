@@ -55,3 +55,6 @@ export const unlockFromDisplay = () => call('unlockFromDisplay', undefined);
 
 /** Anonymous per-device key that survives a reinstall (null off Android). */
 export const getDeviceKey = () => call('getDeviceKey', null);
+
+/** SHA-256 of a text as hex (null off Android). */
+export const sha256 = (text) => call('sha256', null, text);

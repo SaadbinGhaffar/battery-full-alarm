@@ -3,11 +3,11 @@
  * (no way around it); `PaywallModal` is the same screen opened during the trial,
  * with a close button. Prices always come live from Google Play via RevenueCat.
  */
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, glassSurface, jellies, jellySurface, radius, spacing, type } from '../theme';
+import { colors, glassSurface, jellies, jellySurface, radius, spacing, type, wellSurface } from '../theme';
 import { useFlavor } from '../hooks/useFlavor';
 import { HIGHLIGHT_PACKAGE, PACKAGE_ORDER, PLAN_FEATURES, PRIVACY_URL, TERMS_URL } from '../premium/premiumConfig';
 import { usePremium } from '../premium/PremiumProvider';
@@ -15,6 +15,7 @@ import { formatCountdown } from '../utils/format';
 import Icon from './jelly/Icon';
 import { IconBlob, JellyButton, JellyCard, JellyIconButton, JellyPressable } from './jelly/Jelly';
 import JellyScene from './jelly/JellyScene';
+import JellySheet from './jelly/JellySheet';
 import JellyTank from './jelly/JellyTank';
 
 const PLANS = {
@@ -91,6 +92,53 @@ function LinkText({ label, onPress }) {
     <Text style={styles.link} onPress={onPress} accessibilityRole="link" suppressHighlighting>
       {label}
     </Text>
+  );
+}
+
+/** Where a Google Play reviewer types the access code (see REVIEW_CODE_SHA256). */
+function AccessCode({ onUnlocked }) {
+  const { redeemCode } = usePremium();
+  const input = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState('');
+  const [wrong, setWrong] = useState(false);
+
+  const submit = () => {
+    if (!redeemCode(code)) {
+      setWrong(true);
+      return;
+    }
+    setOpen(false);
+    onUnlocked?.();
+  };
+  return (
+    <View style={styles.links}>
+      <LinkText label="Have an access code?" onPress={() => setOpen(true)} />
+      <JellySheet visible={open} title="Access code" onClose={() => setOpen(false)} onShow={() => input.current?.focus()}>
+        <View style={styles.code}>
+          <TextInput
+            ref={input}
+            style={styles.codeInput}
+            value={code}
+            onChangeText={(text) => {
+              setCode(text);
+              setWrong(false);
+            }}
+            onSubmitEditing={submit}
+            placeholder="Type your code"
+            placeholderTextColor={colors.textMuted}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={40}
+            returnKeyType="done"
+            submitBehavior="submit"
+            accessibilityLabel="Access code"
+          />
+          {wrong && <Text style={styles.codeError}>That code isn’t right. Please check it and try again.</Text>}
+          <JellyButton label="Unlock" disabled={!code.trim()} onPress={submit} />
+        </View>
+      </JellySheet>
+    </View>
   );
 }
 
@@ -216,6 +264,8 @@ export default function Paywall({ onClose }) {
           <LinkText label="Privacy" onPress={() => Linking.openURL(PRIVACY_URL)} />
         </View>
 
+        <AccessCode onUnlocked={onClose} />
+
         {debug && (
           <View style={styles.links}>
             <LinkText label="Dev: unlock" onPress={() => debug.setPro(true)} />
@@ -266,5 +316,8 @@ const styles = StyleSheet.create({
   status: { ...glassSurface, borderRadius: radius.lg, alignItems: 'center', gap: spacing.md, padding: spacing.xl },
   statusText: { ...type.body, color: colors.text, textAlign: 'center' },
   links: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
+  code: { alignItems: 'center', gap: spacing.lg, paddingTop: spacing.md, paddingHorizontal: spacing.lg },
+  codeInput: { ...type.heading, ...wellSurface, color: colors.text, alignSelf: 'stretch', textAlign: 'center', borderRadius: radius.lg, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  codeError: { ...type.small, color: colors.bad, textAlign: 'center' },
   link: { ...type.body, color: colors.textDim, paddingVertical: spacing.md },
 });

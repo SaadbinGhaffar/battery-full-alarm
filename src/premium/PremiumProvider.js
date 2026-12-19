@@ -19,9 +19,11 @@ import {
   ensureTrialStarted,
   getAccessState,
   hasAccess,
+  isCodeActive,
   isPaywallEnforced,
   isTrialActive,
   loadAccess,
+  redeemCode,
   setPro,
   subscribeAccess,
   trialEndsAt,
@@ -39,6 +41,8 @@ import { cancelTrialNotices, scheduleTrialNotices } from '../services/reminder';
 
 const PremiumContext = createContext(null);
 
+const MAX_TIMEOUT = 2 ** 31 - 1; // longer ones fire at once
+
 /** Re-renders once a minute (and exactly at `until`) so countdowns stay true. */
 function useNow(until) {
   const [now, setNow] = useState(() => Date.now());
@@ -47,7 +51,7 @@ function useNow(until) {
     const tick = () => setNow(Date.now());
     const left = until - Date.now();
     const interval = setInterval(tick, 60 * 1000);
-    const atEnd = setTimeout(tick, Math.max(0, left) + 50);
+    const atEnd = setTimeout(tick, Math.min(Math.max(0, left) + 50, MAX_TIMEOUT));
     const sub = AppState.addEventListener('change', (next) => next === 'active' && tick());
     return () => {
       clearInterval(interval);
@@ -107,15 +111,15 @@ export function PremiumProvider({ children }) {
 
   const enforced = isPaywallEnforced();
   const endsAt = trialEndsAt(access);
-  const now = useNow(access.pro || !enforced ? null : endsAt);
+  const now = useNow(access.pro || !enforced ? null : Math.max(endsAt ?? 0, access.codeUntil ?? 0));
   const onTrial = enforced && !access.pro && isTrialActive(access, now);
 
   // Tell people before the trial runs out, even with the app closed.
   useEffect(() => {
     if (!ready || !enforced) return;
-    if (access.pro || access.trialSpent) cancelTrialNotices();
+    if (access.pro || access.trialSpent || access.codeUntil) cancelTrialNotices();
     else scheduleTrialNotices(endsAt);
-  }, [ready, enforced, access.pro, access.trialSpent, endsAt]);
+  }, [ready, enforced, access.pro, access.trialSpent, access.codeUntil, endsAt]);
 
   const purchase = useCallback(
     async (pkg) => {
@@ -139,6 +143,9 @@ export function PremiumProvider({ children }) {
       hasAccess: hasAccess(access, now),
       /** Free-trial countdown, or null when not on a trial. */
       trial: onTrial ? { endsAt, msLeft: Math.max(0, endsAt - now) } : null,
+      /** Time left on an access code, or null. */
+      codeMsLeft: enforced && !access.pro && isCodeActive(access, now) ? access.codeUntil - now : null,
+      redeemCode,
       /** Active plan details from RevenueCat (null when unknown). */
       plan: access.pro ? customer : null,
       canPurchase: purchasesAvailable(),
@@ -149,7 +156,7 @@ export function PremiumProvider({ children }) {
       // Development builds only: exercise every state without a store.
       debug: __DEV__ ? { setPro, setTrial: debugSetTrial } : null,
     }),
-    [ready, access, now, onTrial, endsAt, customer, packages, purchase, restore, refreshPackages]
+    [ready, access, enforced, now, onTrial, endsAt, customer, packages, purchase, restore, refreshPackages]
   );
 
   return <PremiumContext.Provider value={value}>{children}</PremiumContext.Provider>;

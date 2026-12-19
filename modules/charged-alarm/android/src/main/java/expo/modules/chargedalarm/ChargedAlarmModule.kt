@@ -122,6 +122,10 @@ class ChargedAlarmModule : Module() {
       DateFormat.is24HourFormat(context)
     }
 
+    Function("sha256") { text: String ->
+      BatteryInfo.sha256(text)
+    }
+
     Function("getDeviceKey") {
       BatteryInfo.deviceKey(context)
     }

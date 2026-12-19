@@ -29,18 +29,18 @@ const TARGET_HINTS = {
   100: 'Maximum charge',
 };
 
-/** Trial countdown or the active plan. */
+/** Trial countdown, access code or the active plan. */
 function PlanCard({ onOpenPaywall }) {
-  const { isPro, trial, plan } = usePremium();
+  const { isPro, trial, codeMsLeft, plan } = usePremium();
 
-  if (trial) {
+  if (trial || codeMsLeft) {
     return (
       <View style={styles.plan}>
         <View style={styles.planRow}>
           <IconBlob icon="clock" jelly="grape" />
           <View style={styles.planText}>
-            <Text style={styles.planTitle}>Free trial</Text>
-            <Text style={styles.planDetail}>{`${formatCountdown(trial.msLeft)} left`}</Text>
+            <Text style={styles.planTitle}>{codeMsLeft ? 'Access code' : 'Free trial'}</Text>
+            <Text style={styles.planDetail}>{`${formatCountdown(codeMsLeft ?? trial.msLeft)} left`}</Text>
           </View>
           <JellyButton small label="See plans" onPress={onOpenPaywall} />
         </View>

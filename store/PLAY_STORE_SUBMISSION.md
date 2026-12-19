@@ -8,14 +8,18 @@ this repo.
 
 ## Release log
 
-### Version 1.1.0 (2026-12-19, versionCode 12): paid app, no ads
+### Version 1.1.0 (2026-12-19, versionCode 13; 12 was cancelled): paid app, no ads
 Charged is now **free to install, with a 3-day trial and then a paid plan**. Before releasing:
 1. Follow README → *Paid access → Store setup* (Play products, service-account JSON). RevenueCat and
    the key are done. **The app now locks after the trial, so the products must be active first.**
 2. Push `docs/` so `terms.html` and the new `privacy.html` are live: the paywall links to both.
 3. Update these Play Console forms: Ads → **No**, Content rating → Digital purchases **Yes**, Data
-   safety → section 6 below, App access → explain the 3-day trial and give reviewers a way in (a
-   license tester or promo code).
+   safety → section 6 below, Sign in details → **Yes, restricted**, with the code from
+   the gitignored `credentials/review-code.txt` in the Password field. Google's reviewers can't use
+   free trials or buy plans, so the app has an access code (plans screen → "Have an access code?")
+   that unlocks everything for 30 days and can be reused. Only its hash is in the app
+   (`REVIEW_CODE_SHA256`): to change it, change the file, the hash and Play Console together.
+   Target audience → **13+** (it had 9-12 ticked, which brings in the Families policy).
 4. Say "3-day free trial, then a paid plan" in the store description, and remove any "free" claims in
    all 11 languages.
 5. Leave `docs/app-ads.txt` and the AdMob units alone until hardly anyone is on 1.0.x: those versions
@@ -161,14 +165,15 @@ lists it from an older bundle, it disappears once the new bundle replaces the ol
   Background alarm on, press Home, pull down the shade to show "Charged is watching your battery",
   then the alarm ringing at the target and STOP ALARM.
 - Description to submit:
-> "Charged is a battery alarm. The user turns on Background alarm in Settings. A foreground service
-> with an always-visible notification then watches the battery and rings an alarm at the moment the
-> battery reaches the level the user chose, gets low, overheats, or the charger is unplugged while
-> the anti-theft alarm is armed, even with the app closed or the screen off. It also opens the
-> charging display if the user turned on 'Show on lock screen'. It must start immediately and run
-> without interruption: if deferred (WorkManager runs at most every 15 minutes), the alarm would ring
-> too late or not at all. No other foreground service type covers battery monitoring. The user can
-> stop it anytime in Settings."
+> "Charged is a battery alarm. While one of its alarms is switched on, a foreground service with an
+> always-visible notification watches the battery and rings an alarm the moment the battery reaches
+> the charge level the user chose, gets low, overheats, or the charger is unplugged while the
+> anti-theft alarm is armed, even with the app closed or the screen off. It also opens the charging
+> display if the user turned on "Show on lock screen". It must start immediately and run without
+> interruption: if it is paused or deferred (WorkManager runs at most every 15 minutes), the alarm
+> would ring too late or not at all. No other foreground service type covers battery monitoring. The
+> user can stop it anytime in the app by switching off Background alarm, Anti-theft and Show on lock
+> screen."
 
 > **Heads-up:** `specialUse` requires Google review and is sometimes rejected because it's meant
 > only for cases that fit no other type. If Google rejects it, the fallback is to remove the

@@ -41,6 +41,15 @@ export const PRODUCT_IDS = {
 export const TRIAL_DAYS = 3;
 export const TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
 
+/**
+ * Access code for Google Play's app reviewers, who can't buy a plan or use a free
+ * trial (Play Console → App content → Sign in details). Only its hash is here: the
+ * code itself is in the gitignored credentials/review-code.txt. It can be entered
+ * again whenever the time runs out.
+ */
+export const REVIEW_CODE_SHA256 = '85db1e4960937819a6aeac797b715f7a07d0283757c42b04c042d0d0e3298814';
+export const REVIEW_MS = 30 * 24 * 60 * 60 * 1000;
+
 /** Paywall order, by RevenueCat package identifier. Unknown ids go last. */
 export const PACKAGE_ORDER = ['$rc_annual', '$rc_monthly', '$rc_lifetime'];
 

@@ -121,7 +121,9 @@ internal object BatteryInfo {
   fun deviceKey(context: Context): String? {
     val id = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
     if (id.isNullOrBlank()) return null
-    val digest = MessageDigest.getInstance("SHA-256").digest("${context.packageName}:$id".toByteArray())
-    return digest.joinToString("") { "%02x".format(it) }
+    return sha256("${context.packageName}:$id")
   }
+
+  fun sha256(text: String): String =
+    MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 }
