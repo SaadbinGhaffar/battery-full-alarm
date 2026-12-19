@@ -1,0 +1,42 @@
+Charged, telefonun seçtiğin şarj seviyesine ulaştığı anda çalan bir pil doldu alarmıdır. Şarj alarmını %80, %90 veya %100 olarak ayarla, şarjı zamanında çek ve pil sağlığına daha iyi bak.
+
+Pil azaldığında, telefon fazla ısındığında veya biri şarj aletini çıkardığında da seni uyarır. Şarj sırasında kilit ekranın canlı bir şarj animasyonuna dönüşür.
+
+★ PİL DOLDU ALARMI
+• Şarj limitini seç: %50 ile %100 arasında istediğin seviye
+• Yüksek sesli, tekrarlayan alarm, titreşim ve bildirim
+• Telefon sessizdeyken bile alarm ses düzeyinde çalar
+• Uygulama kapalıyken ve ekran kapalıyken çalışır
+• Şarj aletini çıkarınca alarm kendiliğinden durur
+
+★ DÜŞÜK PİL ALARMI
+Belirlediğin seviyede düşük pil uyarısı al, telefonun habersiz kapanmasın.
+
+★ PİL SICAKLIĞI ALARMI
+Isı pili daha hızlı yıpratır. Pil seçtiğin sıcaklığı aşınca Charged çalar.
+
+★ HIRSIZ ALARMI
+Kafede, kütüphanede veya ofiste mi şarj ediyorsun? Hırsız alarmını aç. Biri telefonunu şarjdan çıkarırsa, sen PIN kodunu girene kadar siren çalar.
+
+★ KİLİT EKRANINDA ŞARJ ANİMASYONU
+Saat, tarih ve pil seviyesi gösteren altı canlı ekran: Jelly, Aurora, Moonrise, Reactor, Galaxy ve Liquid. Şarjınla birlikte hareket eder, başucu saati olarak da kullanılır.
+
+★ PİL SAĞLIĞI VE ŞARJ TAKİBİ
+• Pil sıcaklığı, şarj gücü, akım ve voltaj
+• Tahmini pil sağlığı ve tam şarja kalan süre
+• Son 48 saatin grafikleri
+• Alışkanlık puanı ve CSV dışa aktarma ile şarj geçmişi
+
+★ İSTEDİĞİN GİBİ AYARLA
+Altı alarm sesi, ses düzeyi, yavaşça yükselen ses, sessiz saatler, günlük şarj hatırlatıcısı ve dört jöle rengi. Pile dokun, nasıl titrediğini gör.
+
+★ NEDEN %80 ŞARJ ALARMI?
+Lityum piller saatlerce %100 seviyesinde kalınca daha hızlı yıpranır. %80 veya %90 seviyesinde şarjdan çekmek pili daha az yorar ve ömrünü uzatmaya yardımcı olur. Charged elektriği kesmez, şarjı tam olarak ne zaman çekeceğini söyler.
+
+★ GİZLİ VE REKLAMSIZ
+Reklam yok, reklam takibi yok, hesap yok. Pil verilerin telefonunda kalır.
+
+★ HER ŞEYİ 3 GÜN DENE
+Tüm özellikler 3 gün boyunca açık, kart gerekmez. Sonrasında Charged kullanmaya devam etmek için aylık veya yıllık abonelik seç ya da bir kez ödeyip ömür boyu erişim al. Abonelikler, Google Play üzerinden iptal edene kadar otomatik yenilenir. Uygulama İngilizcedir.
+
+Şarja tak, pil alarmını kur ve şarjı ne zaman çekeceğini Charged söylesin.

@@ -1,0 +1,42 @@
+Charged adalah alarm baterai penuh yang berbunyi begitu HP kamu mencapai level pengisian yang kamu pilih. Pasang alarm baterai di 80%, 90% atau 100%, cabut charger tepat waktu, dan rawat kesehatan baterai dengan lebih baik.
+
+Aplikasi ini juga memberi tahu saat baterai lemah, HP terlalu panas, atau ada yang mencabut charger kamu. Selama mengisi daya, layar kunci kamu berubah menjadi animasi pengisian daya yang hidup.
+
+★ ALARM BATERAI PENUH
+• Pilih batas pengisian: level berapa pun dari 50% sampai 100%
+• Suara keras dan berulang, dengan getaran dan notifikasi
+• Berbunyi dengan volume alarm, bahkan saat HP dalam mode senyap
+• Tetap bekerja saat aplikasi ditutup dan layar mati
+• Cabut charger dan alarm berhenti sendiri
+
+★ ALARM BATERAI LEMAH
+Dapatkan peringatan baterai lemah di level yang kamu atur, supaya HP tidak mati tiba-tiba.
+
+★ ALARM SUHU BATERAI
+Panas membuat baterai lebih cepat menua. Charged berbunyi saat baterai lebih panas dari batas yang kamu pilih.
+
+★ ALARM ANTI MALING
+Mengisi daya di kafe, perpustakaan, atau kantor? Aktifkan alarm anti maling. Kalau ada yang mencabut HP kamu, sirene berbunyi sampai kamu memasukkan PIN.
+
+★ ANIMASI PENGISIAN DAYA DI LAYAR KUNCI
+Enam tampilan hidup dengan jam, tanggal, dan level baterai: Jelly, Aurora, Moonrise, Reactor, Galaxy, dan Liquid. Semuanya bergerak mengikuti daya baterai dan bisa jadi jam meja di samping tempat tidur.
+
+★ KESEHATAN BATERAI DAN MONITOR PENGISIAN
+• Suhu baterai, daya pengisian, arus, dan tegangan
+• Perkiraan kesehatan baterai dan waktu sampai penuh
+• Grafik 48 jam terakhir
+• Riwayat pengisian dengan skor kebiasaan dan ekspor CSV
+
+★ ATUR SESUKAMU
+Enam nada alarm, volume, suara yang naik perlahan, jam tenang, pengingat cas harian, dan empat warna jeli. Colek baterainya dan lihat dia bergoyang.
+
+★ KENAPA ALARM DI 80%?
+Baterai litium lebih cepat menua jika berjam-jam berada di 100%. Mencabut charger di 80% atau 90% lebih lembut dan membantu baterai lebih awet. Charged tidak memutus arus, tetapi memberi tahu kapan tepatnya harus dicabut.
+
+★ PRIVAT DAN TANPA IKLAN
+Tanpa iklan, tanpa pelacakan iklan, tanpa akun. Data baterai tetap di HP kamu.
+
+★ COBA SEMUANYA SELAMA 3 HARI
+Semua fitur terbuka selama 3 hari, tanpa kartu. Untuk terus memakai Charged setelah itu, pilih langganan bulanan atau tahunan, atau bayar sekali untuk akses seumur hidup. Langganan diperpanjang otomatis sampai kamu batalkan di Google Play. Aplikasi ini berbahasa Inggris.
+
+Colokkan charger, pasang alarm baterai, dan biarkan Charged memberi tahu kapan harus mencabutnya.

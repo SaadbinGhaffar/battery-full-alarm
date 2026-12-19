@@ -8,7 +8,7 @@ this repo.
 
 ## Release log
 
-### Version 1.1.0 (2026-12-19): paid app, no ads
+### Version 1.1.0 (2026-12-19, versionCode 12): paid app, no ads
 Charged is now **free to install, with a 3-day trial and then a paid plan**. Before releasing:
 1. Follow README → *Paid access → Store setup* (Play products, service-account JSON). RevenueCat and
    the key are done. **The app now locks after the trial, so the products must be active first.**
@@ -157,16 +157,18 @@ lists it from an older bundle, it disappears once the new bundle replaces the ol
 
 ### 7a. `FOREGROUND_SERVICE_SPECIAL_USE`  — the "Background alarm" feature
 - Tasks: tick **Other**.
-- Video link: a YouTube (Unlisted) recording. Plug in, set the target 1% above the current level,
-  show Settings → BACKGROUND ALARM on, press Home, pull down the shade to show
-  "Charged is watching your battery", then wait for the alarm to ring and tap STOP ALARM.
+- Video link: an unlisted video that shows how the user starts it. Open Charged, Settings →
+  Background alarm on, press Home, pull down the shade to show "Charged is watching your battery",
+  then the alarm ringing at the target and STOP ALARM.
 - Description to submit:
-> "Charged is a battery-full alarm. While the phone charges, a foreground service with an
-> always-visible notification watches the battery level and rings an alarm the moment it reaches
-> the user's chosen target (80/90/100%), even with the app closed or the screen off. It must start
-> immediately and run continuously: if paused or deferred (WorkManager runs at most every
-> 15 minutes), the target would be missed and the phone would keep overcharging. The feature is
-> user-facing and can be turned off anytime in Settings."
+> "Charged is a battery alarm. The user turns on Background alarm in Settings. A foreground service
+> with an always-visible notification then watches the battery and rings an alarm at the moment the
+> battery reaches the level the user chose, gets low, overheats, or the charger is unplugged while
+> the anti-theft alarm is armed, even with the app closed or the screen off. It also opens the
+> charging display if the user turned on 'Show on lock screen'. It must start immediately and run
+> without interruption: if deferred (WorkManager runs at most every 15 minutes), the alarm would ring
+> too late or not at all. No other foreground service type covers battery monitoring. The user can
+> stop it anytime in Settings."
 
 > **Heads-up:** `specialUse` requires Google review and is sometimes rejected because it's meant
 > only for cases that fit no other type. If Google rejects it, the fallback is to remove the

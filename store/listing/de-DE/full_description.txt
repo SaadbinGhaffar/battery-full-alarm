@@ -1,0 +1,42 @@
+Charged ist ein Akku-voll-Alarm, der klingelt, sobald dein Handy den gewählten Ladestand erreicht. Stelle den Ladealarm auf 80 %, 90 % oder 100 %, ziehe das Ladekabel rechtzeitig ab und schone die Akkugesundheit.
+
+Die App warnt dich auch, wenn der Akku schwach ist, das Handy zu heiß wird oder jemand dein Ladegerät abzieht. Beim Laden wird dein Sperrbildschirm zur lebendigen Ladeanimation.
+
+★ AKKU-VOLL-ALARM
+• Wähle dein Ladelimit: jeder Wert von 50 % bis 100 %
+• Lauter, wiederholter Ton mit Vibration und Benachrichtigung
+• Klingelt in Weckerlautstärke, auch wenn das Handy lautlos ist
+• Funktioniert bei geschlossener App und ausgeschaltetem Bildschirm
+• Ladegerät abziehen und der Alarm stoppt von selbst
+
+★ ALARM BEI SCHWACHEM AKKU
+Lass dich beim gewählten Ladestand warnen, damit dein Handy nicht plötzlich ausgeht.
+
+★ AKKUTEMPERATUR-ALARM
+Wärme lässt den Akku schneller altern. Charged klingelt, wenn dein Akku heißer wird als gewünscht.
+
+★ DIEBSTAHLALARM
+Du lädst im Café, in der Bibliothek oder im Büro? Schalte den Diebstahlalarm ein. Zieht jemand dein Handy vom Ladegerät ab, heult eine Sirene, bis du deine PIN eingibst.
+
+★ LADEANIMATION AUF DEM SPERRBILDSCHIRM
+Sechs lebendige Anzeigen mit Uhr, Datum und Akkustand: Jelly, Aurora, Moonrise, Reactor, Galaxy und Liquid. Sie bewegen sich mit dem Ladestand und dienen auch als Nachttischuhr.
+
+★ AKKUGESUNDHEIT UND LADEMONITOR
+• Akkutemperatur, Ladeleistung, Stromstärke und Spannung
+• Geschätzte Akkugesundheit und Restzeit bis voll
+• Diagramme der letzten 48 Stunden
+• Ladeverlauf mit Gewohnheitswert und CSV-Export
+
+★ GANZ NACH DEINEM GESCHMACK
+Sechs Alarmtöne, Lautstärke, sanft ansteigender Ton, Ruhezeiten, tägliche Ladeerinnerung und vier Geleefarben. Stups den Akku an und er wackelt.
+
+★ WARUM EIN LADEALARM BEI 80 %?
+Lithium-Ionen-Akkus altern schneller, wenn sie stundenlang bei 100 % bleiben. Bei 80 % oder 90 % abzuziehen ist schonender und hilft dem Akku, länger zu halten. Charged unterbricht den Strom nicht, sondern sagt dir genau, wann du abziehen solltest.
+
+★ PRIVAT UND OHNE WERBUNG
+Keine Werbung, kein Werbe-Tracking, kein Konto. Deine Akkudaten bleiben auf deinem Handy.
+
+★ 3 TAGE ALLES TESTEN
+Alle Funktionen sind 3 Tage lang freigeschaltet, ganz ohne Karte. Danach wählst du ein Monats- oder Jahresabo oder zahlst einmalig für den dauerhaften Zugang. Abos verlängern sich automatisch, bis du sie bei Google Play kündigst. Die App ist auf Englisch.
+
+Einstecken, Akku-Alarm einstellen und Charged sagt dir, wann du abziehen kannst.

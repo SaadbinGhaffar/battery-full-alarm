@@ -1,0 +1,42 @@
+O Charged é um alarme de bateria cheia que toca assim que o celular chega ao nível de carga que você escolher. Defina o alarme de bateria carregada em 80%, 90% ou 100%, tire da tomada na hora certa e cuide melhor da saúde da bateria.
+
+Ele também avisa quando a bateria está fraca, quando o celular esquenta demais ou quando alguém desconecta o carregador. E, durante a carga, sua tela de bloqueio vira uma animação de carregamento ao vivo.
+
+★ ALARME DE BATERIA CHEIA
+• Escolha seu limite de carga: qualquer nível de 50% a 100%
+• Som alto e contínuo, com vibração e notificação
+• Toca no volume do alarme, mesmo com o celular no silencioso
+• Funciona com o app fechado e a tela apagada
+• Desconecte o carregador e o alarme para sozinho
+
+★ ALARME DE BATERIA FRACA
+Receba um aviso de bateria fraca no nível que você definir, para o celular não desligar sem avisar.
+
+★ ALARME DE TEMPERATURA DA BATERIA
+O calor envelhece a bateria mais rápido. O Charged toca quando a sua passa da temperatura que você escolher.
+
+★ ALARME ANTIFURTO
+Carregando em um café, na biblioteca ou no escritório? Ative o alarme antifurto. Se alguém desconectar o celular, uma sirene toca até você digitar o PIN.
+
+★ ANIMAÇÃO DE CARREGAMENTO NA TELA DE BLOQUEIO
+Seis telas ao vivo com relógio, data e nível da bateria: Jelly, Aurora, Moonrise, Reactor, Galaxy e Liquid. Elas se movem com a carga e também servem de relógio de cabeceira.
+
+★ SAÚDE DA BATERIA E MONITOR DE CARGA
+• Temperatura da bateria, potência de carregamento, corrente e tensão
+• Estimativa da saúde da bateria e do tempo até a carga completa
+• Gráficos das últimas 48 horas
+• Histórico de cargas com nota de hábitos e exportação em CSV
+
+★ DO SEU JEITO
+Seis toques de alarme, volume, início suave, horário de silêncio, lembrete diário de carga e quatro cores de gelatina. Cutuque a bateria e ela balança.
+
+★ POR QUE UM ALARME EM 80%?
+Baterias de lítio envelhecem mais rápido quando ficam horas em 100%. Desconectar em 80% ou 90% é mais suave e ajuda a bateria a durar mais. O Charged não corta a energia: ele mostra exatamente quando tirar da tomada.
+
+★ PRIVADO E SEM ANÚNCIOS
+Sem anúncios, sem rastreamento de publicidade e sem conta. Os dados da bateria ficam no seu celular.
+
+★ TESTE TUDO POR 3 DIAS
+Todos os recursos ficam liberados por 3 dias, sem cartão. Para continuar usando o Charged depois, escolha uma assinatura mensal ou anual, ou pague uma única vez pelo acesso vitalício. As assinaturas são renovadas automaticamente até você cancelar no Google Play. O app está em inglês.
+
+Conecte o carregador, defina seu alarme de bateria e deixe o Charged avisar a hora de desconectar.

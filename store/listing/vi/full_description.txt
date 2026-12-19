@@ -1,0 +1,42 @@
+Charged là ứng dụng báo pin đầy, đổ chuông ngay khi điện thoại đạt mức sạc bạn chọn. Đặt báo động sạc đầy pin ở 80%, 90% hoặc 100%, rút sạc đúng lúc và chăm sóc sức khỏe pin tốt hơn.
+
+Ứng dụng còn cảnh báo khi pin yếu, khi điện thoại quá nóng hoặc khi có người rút sạc của bạn. Trong lúc sạc, màn hình khóa trở thành hiệu ứng sạc pin sống động.
+
+★ BÁO PIN ĐẦY
+• Chọn giới hạn sạc: bất kỳ mức nào từ 50% đến 100%
+• Âm thanh lớn, lặp lại, kèm rung và thông báo
+• Kêu theo âm lượng báo thức, kể cả khi điện thoại ở chế độ im lặng
+• Hoạt động cả khi đã đóng ứng dụng và tắt màn hình
+• Rút sạc là chuông tự dừng
+
+★ BÁO PIN YẾU
+Nhận cảnh báo pin yếu ở mức bạn đặt để điện thoại không tắt đột ngột.
+
+★ CẢNH BÁO NHIỆT ĐỘ PIN
+Nhiệt làm pin nhanh lão hóa. Charged sẽ kêu khi pin nóng hơn mức bạn chọn.
+
+★ BÁO ĐỘNG CHỐNG TRỘM
+Bạn sạc ở quán cà phê, thư viện hay văn phòng? Hãy bật báo động chống trộm. Nếu có người rút sạc điện thoại, còi sẽ hú cho đến khi bạn nhập mã PIN.
+
+★ HIỆU ỨNG SẠC PIN TRÊN MÀN HÌNH KHÓA
+Sáu màn hình sống động có đồng hồ, ngày tháng và mức pin: Jelly, Aurora, Moonrise, Reactor, Galaxy và Liquid. Chúng chuyển động theo mức sạc và dùng làm đồng hồ đầu giường rất tiện.
+
+★ SỨC KHỎE PIN VÀ THEO DÕI SẠC
+• Nhiệt độ pin, công suất sạc, dòng điện và điện áp
+• Ước tính sức khỏe pin và thời gian đến khi sạc đầy
+• Biểu đồ 48 giờ gần nhất
+• Lịch sử sạc với điểm thói quen và xuất tệp CSV
+
+★ TÙY CHỈNH THEO Ý BẠN
+Sáu kiểu chuông, âm lượng, chuông to dần, giờ yên tĩnh, nhắc sạc hằng ngày và bốn màu thạch. Chạm vào viên pin và xem nó rung rinh.
+
+★ VÌ SAO NÊN BÁO Ở 80%?
+Pin lithium nhanh lão hóa hơn khi ở mức 100% trong nhiều giờ. Rút sạc ở 80% hoặc 90% nhẹ nhàng hơn và giúp pin bền hơn. Charged không ngắt điện mà cho bạn biết chính xác khi nào nên rút sạc.
+
+★ RIÊNG TƯ, KHÔNG QUẢNG CÁO
+Không quảng cáo, không theo dõi quảng cáo, không cần tài khoản. Dữ liệu pin nằm trên điện thoại của bạn.
+
+★ DÙNG THỬ MỌI TÍNH NĂNG TRONG 3 NGÀY
+Tất cả tính năng được mở trong 3 ngày, không cần thẻ. Để tiếp tục dùng Charged sau đó, hãy chọn gói theo tháng hoặc theo năm, hoặc trả một lần để dùng trọn đời. Gói đăng ký tự động gia hạn cho đến khi bạn hủy trên Google Play. Ứng dụng dùng tiếng Anh.
+
+Cắm sạc, đặt báo pin đầy và để Charged nhắc bạn khi nào nên rút sạc.

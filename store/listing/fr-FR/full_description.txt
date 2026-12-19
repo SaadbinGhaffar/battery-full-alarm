@@ -1,0 +1,42 @@
+Charged est une alarme de batterie pleine qui sonne dès que votre téléphone atteint le niveau de charge choisi. Réglez l’alarme de batterie chargée à 80 %, 90 % ou 100 %, débranchez à temps et prenez mieux soin de la santé de la batterie.
+
+L’application vous prévient aussi quand la batterie est faible, quand le téléphone chauffe trop ou quand quelqu’un débranche votre chargeur. Pendant la charge, votre écran de verrouillage devient une animation de charge en direct.
+
+★ ALARME DE BATTERIE PLEINE
+• Choisissez votre limite de charge : de 50 % à 100 %
+• Son fort et répété, avec vibration et notification
+• Sonne au volume de l’alarme, même en mode silencieux
+• Fonctionne avec l’application fermée et l’écran éteint
+• Débranchez le chargeur et l’alarme s’arrête toute seule
+
+★ ALARME DE BATTERIE FAIBLE
+Recevez une alerte de batterie faible au niveau de votre choix, pour que le téléphone ne s’éteigne pas sans prévenir.
+
+★ ALARME DE TEMPÉRATURE DE LA BATTERIE
+La chaleur fait vieillir la batterie plus vite. Charged sonne quand la vôtre dépasse la température choisie.
+
+★ ALARME ANTIVOL
+Vous chargez au café, à la bibliothèque ou au bureau ? Activez l’alarme antivol. Si quelqu’un débranche votre téléphone, une sirène retentit jusqu’à la saisie de votre code PIN.
+
+★ ANIMATION DE CHARGE SUR L’ÉCRAN DE VERROUILLAGE
+Six écrans animés avec l’heure, la date et le niveau de batterie : Jelly, Aurora, Moonrise, Reactor, Galaxy et Liquid. Ils évoluent avec la charge et servent aussi d’horloge de chevet.
+
+★ SANTÉ DE LA BATTERIE ET SUIVI DE CHARGE
+• Température de la batterie, puissance de charge, courant et tension
+• Estimation de la santé de la batterie et du temps restant avant la charge complète
+• Graphiques des dernières 48 heures
+• Historique des charges avec score d’habitudes et export CSV
+
+★ À VOTRE GOÛT
+Six sonneries, volume, montée progressive du son, heures calmes, rappel de charge quotidien et quatre couleurs de gelée. Touchez la batterie et elle tremblote.
+
+★ POURQUOI UNE ALARME À 80 % ?
+Les batteries au lithium vieillissent plus vite quand elles restent des heures à 100 %. Débrancher à 80 % ou 90 % est plus doux et aide la batterie à durer plus longtemps. Charged ne coupe pas le courant : il vous dit exactement quand débrancher.
+
+★ PRIVÉE ET SANS PUBLICITÉ
+Pas de publicité, pas de suivi publicitaire, pas de compte. Les données de votre batterie restent sur votre téléphone.
+
+★ ESSAYEZ TOUT PENDANT 3 JOURS
+Toutes les fonctions sont ouvertes pendant 3 jours, sans carte bancaire. Pour continuer ensuite, choisissez un abonnement mensuel ou annuel, ou payez une seule fois pour un accès à vie. Les abonnements se renouvellent automatiquement jusqu’à leur annulation dans Google Play. L’application est en anglais.
+
+Branchez le chargeur, réglez votre alarme de batterie et laissez Charged vous dire quand débrancher.

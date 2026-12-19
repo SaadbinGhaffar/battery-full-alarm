@@ -64,5 +64,5 @@ export const PLAN_FEATURES = [
   { icon: 'expand', jelly: 'berry', text: '6 live displays, even on the lock screen' },
   { icon: 'chart', jelly: 'blueberry', text: 'Live stats, battery health and history' },
   { icon: 'note', jelly: 'lime', text: '6 alarm tones, volume and fade-in' },
-  { icon: 'heart', jelly: 'mango', text: 'No ads, no tracking, no account' },
+  { icon: 'heart', jelly: 'mango', text: 'No ads, no ad tracking, no account' },
 ];

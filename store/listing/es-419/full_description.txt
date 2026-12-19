@@ -1,0 +1,42 @@
+Charged es una alarma de batería llena que suena en cuanto tu teléfono llega al nivel de carga que elijas. Pon la alarma de carga completa al 80%, 90% o 100%, desconecta a tiempo y cuida mejor la salud de la batería.
+
+También te avisa cuando la batería está baja, cuando el teléfono se calienta demasiado o cuando alguien desconecta tu cargador. Y mientras cargas, tu pantalla de bloqueo se convierte en una animación de carga en vivo.
+
+★ ALARMA DE BATERÍA LLENA
+• Elige tu límite de carga: cualquier nivel entre 50% y 100%
+• Sonido fuerte y continuo, con vibración y notificación
+• Suena con el volumen de alarma, incluso con el teléfono en silencio
+• Funciona con la app cerrada y la pantalla apagada
+• Desconecta el cargador y la alarma se detiene sola
+
+★ ALARMA DE BATERÍA BAJA
+Recibe un aviso de batería baja en el nivel que elijas, para que tu teléfono no se apague sin avisar.
+
+★ ALARMA DE TEMPERATURA DE LA BATERÍA
+El calor envejece la batería más rápido. Charged suena cuando la tuya supera la temperatura que elijas.
+
+★ ALARMA ANTIRROBO
+¿Cargas en un café, una biblioteca o la oficina? Activa la alarma antirrobo. Si alguien desconecta tu teléfono, suena una sirena hasta que escribas tu PIN.
+
+★ ANIMACIÓN DE CARGA EN LA PANTALLA DE BLOQUEO
+Seis pantallas en vivo con reloj, fecha y nivel de batería: Jelly, Aurora, Moonrise, Reactor, Galaxy y Liquid. Se mueven con tu carga y también sirven como reloj de mesa.
+
+★ SALUD DE LA BATERÍA Y MONITOR DE CARGA
+• Temperatura de la batería, potencia de carga, corriente y voltaje
+• Estimación de la salud de la batería y del tiempo para completar la carga
+• Gráficos de las últimas 48 horas
+• Historial de cargas con puntaje de hábitos y exportación a CSV
+
+★ A TU MANERA
+Seis tonos de alarma, volumen, inicio suave, horas de silencio, recordatorio diario de carga y cuatro colores de gelatina. Toca la batería y verás cómo tiembla.
+
+★ ¿POR QUÉ UNA ALARMA AL 80%?
+Las baterías de litio envejecen más rápido cuando pasan horas al 100%. Desconectar al 80% o 90% es más suave y ayuda a que la batería dure más. Charged no corta la corriente: te dice exactamente cuándo desconectar.
+
+★ PRIVADA Y SIN ANUNCIOS
+Sin anuncios, sin rastreo publicitario y sin cuenta. Los datos de tu batería se quedan en tu teléfono.
+
+★ PRUEBA TODO DURANTE 3 DÍAS
+Todas las funciones están abiertas durante 3 días, sin tarjeta. Para seguir usando Charged después, elige una suscripción mensual o anual, o paga una sola vez por el acceso de por vida. Las suscripciones se renuevan automáticamente hasta que las canceles en Google Play. La app está en inglés.
+
+Conecta el cargador, pon tu alarma de batería y deja que Charged te diga cuándo desconectar.
