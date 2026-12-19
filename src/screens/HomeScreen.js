@@ -325,7 +325,7 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.root}>
-      <JellyScene plain />
+      <JellyScene />
 
       <SafeAreaView style={styles.safe} edges={['top']}>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + DOCK_SPACE }]} showsVerticalScrollIndicator={false}>

@@ -42,10 +42,10 @@ export const colors = {
  * buttons, selections) and the backdrop. Keys are stored in the user's settings.
  */
 export const flavors = {
-  sunset: { label: 'Mango', jelly: 'mango', sky: ['#1B0A3D', '#4A1458', '#8A2A4E'], blobs: ['mango', 'berry', 'grape'] },
-  vapor: { label: 'Berry', jelly: 'berry', sky: ['#17083A', '#471060', '#8C1F6B'], blobs: ['berry', 'grape', 'blueberry'] },
-  midnight: { label: 'Blueberry', jelly: 'blueberry', sky: ['#0A0A35', '#15306E', '#1C6393'], blobs: ['blueberry', 'grape', 'lime'] },
-  toxic: { label: 'Lime', jelly: 'lime', sky: ['#07152F', '#0D4150', '#1A7358'], blobs: ['lime', 'blueberry', 'mango'] },
+  sunset: { label: 'Mango', jelly: 'mango', sky: ['#1B0A3D', '#4A1458', '#8A2A4E'] },
+  vapor: { label: 'Berry', jelly: 'berry', sky: ['#17083A', '#471060', '#8C1F6B'] },
+  midnight: { label: 'Blueberry', jelly: 'blueberry', sky: ['#0A0A35', '#15306E', '#1C6393'] },
+  toxic: { label: 'Lime', jelly: 'lime', sky: ['#07152F', '#0D4150', '#1A7358'] },
 };
 
 export const fonts = {

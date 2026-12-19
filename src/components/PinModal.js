@@ -100,7 +100,7 @@ export default function PinModal({ visible, mode = 'enter', title, dismissable =
   return (
     <Modal visible={visible} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={dismissable ? onClose : undefined}>
       <View style={styles.root}>
-        <JellyScene jelly={dismissable ? undefined : 'berry'} fast={!dismissable} />
+        <JellyScene />
         <View style={[styles.content, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.lg }]}>
           <IconBlob icon="lock" jelly={dismissable ? flavor.jelly : 'berry'} size={76} />
           <Text style={styles.title}>{heading}</Text>

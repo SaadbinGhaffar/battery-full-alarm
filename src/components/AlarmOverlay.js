@@ -38,7 +38,7 @@ export default function AlarmOverlay({ visible, percent, temperature, threshold,
   return (
     <Modal visible={visible} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onDismiss}>
       <View style={styles.root}>
-        <JellyScene jelly={variant.jelly} fast />
+        <JellyScene />
         <View style={[styles.content, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]}>
           <Animated.View style={[styles.hero, hero]}>
             <Text style={styles.title} accessibilityRole="header">
