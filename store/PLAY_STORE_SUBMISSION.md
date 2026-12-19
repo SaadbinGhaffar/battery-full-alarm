@@ -8,7 +8,7 @@ this repo.
 
 ## Release log
 
-### Version 1.1.0 (2026-12-19, versionCode 14; 12 was cancelled, 13 failed): paid app, no ads
+### Version 1.1.0 (2026-12-19, versionCode 15; 12 was cancelled, 13 failed, 14 had the repeat-ringing bug): paid app, no ads
 Charged is now **free to install, with a 3-day trial and then a paid plan**. Before releasing:
 1. Follow README → *Paid access → Store setup* (Play products, service-account JSON). RevenueCat and
    the key are done. **The app now locks after the trial, so the products must be active first.**
@@ -199,7 +199,7 @@ lists it from an older bundle, it disappears once the new bundle replaces the ol
 ---
 
 ## 9. Create a release **[you]**
-Version 1.1.0 (14) goes straight to **Production** (organization account, so no testing track).
+Version 1.1.0 (15) goes straight to **Production** (organization account, so no testing track).
 1. Upload the `.aab` from `builds/` and paste the notes from `store/listing/<locale>/release_notes.txt`,
    each wrapped in its language tag (`<en-US>…</en-US>`).
 2. **Next → Save** only queues it in Publishing overview. Creating products needs this step first.

@@ -86,9 +86,10 @@ export function useBatteryMonitor({ onReading }) {
     const levelSub = safeSubscribe(Battery.addBatteryLevelListener, ({ batteryLevel }) =>
       applyReading({ lvl: batteryLevel })
     );
-    const stateSub = safeSubscribe(Battery.addBatteryStateListener, ({ batteryState: s }) =>
-      applyReading({ state: s })
-    );
+    // Android only sends the level event at "battery low" and "battery okay", but
+    // the state event on every battery change. So read the level again here, or
+    // an open app would keep showing (and checking) an old percentage.
+    const stateSub = safeSubscribe(Battery.addBatteryStateListener, refresh);
     const lpmSub = safeSubscribe(Battery.addLowPowerModeListener, ({ lowPowerMode: lpm }) =>
       setLowPowerMode(lpm)
     );
