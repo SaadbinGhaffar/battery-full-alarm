@@ -199,14 +199,16 @@ lists it from an older bundle, it disappears once the new bundle replaces the ol
 ---
 
 ## 9. Create a release **[you]**
-1. Start with **Testing → Internal testing** (instant, add your own email as a tester) to confirm
-   the build installs and a test purchase unlocks it.
-2. If on a personal account, run the required **Closed testing** (12 testers / 14 days).
-3. Then **Production → Create new release**:
-   - Upload `builds/Charged-1.0.0-vc5-release.aab`.
-   - Release name: `1.0.0 (5)`.
-   - Release notes: e.g. "First release of Charged: Battery Full Alarm."
-   - Review → **Start rollout to Production**.
+Version 1.1.0 (14) goes straight to **Production** (organization account, so no testing track).
+1. Upload the `.aab` from `builds/` and paste the notes from `store/listing/<locale>/release_notes.txt`,
+   each wrapped in its language tag (`<en-US>…</en-US>`).
+2. **Next → Save** only queues it in Publishing overview. Creating products needs this step first.
+3. Before **Submit for review**: the three products are active, RevenueCat shows the Google key as
+   valid, the store listing is queued too, and the foreground-service video shows Background alarm.
+
+Products (created 2026-12-19, active, priced in all countries): `charged_pro_monthly` (base plan
+`monthly`, $2.99), `charged_pro_annual` (base plan `yearly`, $9.99), `charged_pro_lifetime` (purchase
+option `lifetime`, $19.99). No Play free-trial offer: the 3-day trial is in the app.
 
 ---
 
